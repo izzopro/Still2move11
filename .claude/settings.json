@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Higgsfield__generate_video",
+      "mcp__Higgsfield__media_upload",
+      "mcp__Higgsfield__media_confirm",
+      "mcp__Higgsfield__jobs_wait",
+      "mcp__Higgsfield__job_display",
+      "mcp__Higgsfield__sandbox_exec",
+      "mcp__Higgsfield__transactions",
+      "mcp__Higgsfield__balance",
+      "mcp__Higgsfield__models_explore",
+      "mcp__Higgsfield__show_generations",
+      "mcp__Claude_Docs",
+      "SendUserFile",
+      "Read",
+      "Bash(ffmpeg *)",
+      "Bash(ffprobe *)",
+      "Bash(curl *)",
+      "Bash(python3 *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(cd *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git log *)",
+      "Bash(git status *)"
+    ]
+  }
+}
