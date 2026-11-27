@@ -1,0 +1,75 @@
+# Singing cowboy video recipe
+
+This is the current default, since video 10 ("Daddy song"). The creator's verdict was "hilarious, lip sync pretty darn good". Follow it for every new cowboy recording unless the creator asks otherwise.
+
+## Standing rules from the creator
+- 720p, vertical 9:16.
+- Lip sync to the exact words is the top priority.
+- Use the creator's real voice. At least 75% must stay original; up to 25% may be invented for a punchline. That share is optional.
+- Every video gets sound design: each gag gets an audible sound.
+- Silly, goofy, vain humour, with physical gags that act out the words.
+
+## Pipeline
+1. **Transcribe** the recording with word timestamps (faster-whisper `large-v3` in the Higgsfield sandbox). Note every non-voice sound (thump, cough, inhale) and its time; each one becomes a gag.
+2. **Start frame:** use the vertical cowboy-with-guitar frame with the mouth closed.
+   - Higgsfield media `26cb4355-f415-4b35-8f9c-12346579c472`.
+   - It is the frame at 1.0 s of `videos/08c_again_sfx_punchline_sync_720p.mp4`.
+3. **Split** the audio at natural pauses into pieces of 15 s or less (Wan 2.7's cap).
+4. **Wan 2.7** (`wan2_7`), one call per piece:
+   - Settings: 720p, `aspect_ratio` 9:16, `start_image` = the start frame, `audio_references` = the piece, `duration` = the piece length rounded up.
+   - Wan plays the real audio unchanged and drives the mouth and body from it, so no re-timing is needed.
+   - Cost: about 1.5 credits/s.
+5. **Join** the pieces at 30 fps and trim to the audio length.
+6. **Sound design:**
+   - Find effects with `search_sound_effects` and fetch them with `download_sound_effect` at high quality (Higgsfield's Epidemic Sound library).
+   - Place each effect whole inside a pause. Short hits such as clicks can land on beats.
+   - Mix 4–6 dB under the voice and run a limiter at 0.95.
+7. **Sync Lipsync 3** (`sync_so`):
+   - Input video: the joined Wan video. Input audio: the final mix.
+   - Set `sync_mode` to `cut_off`.
+   - Set `segments` to the sung or spoken ranges only (from the transcript, about ±0.1 s), so the effects never move the mouth.
+   - Cost: about 3 credits/s.
+8. **Check:**
+   - Output audio envelope correlation with the original should be 0.98 or higher.
+   - Look over a frame strip at the key words and gags.
+   - Save as `videos/NN_name_wan_sync_720p.mp4`, commit, and log it in the "Singing Cartoon Style — Engine Notes" doc.
+
+Typical cost is about 70 Higgsfield credits per 15 s. Video 10 is 26 s and cost about 40 for Wan plus about 80–95 for Sync.
+
+## Wan prompt template (one per piece; times relative to the piece)
+```
+[Framing: nothing for the first wide piece; "Medium close-up." for the next piece so the join reads as a cut]
+The chubby 3D cartoon hillbilly cowboy sings and talks to camera EXACTLY to the reference audio,
+perfectly lip synced to every word, mouth closed in the pauses. Big silly comedic acting,
+3D cartoon style, warm barn.
+<start>-<end>s <physical action tied to the words>, "<exact words>".
+... one line per phrase ...
+<time of a non-voice sound>s <prop or slapstick gag that matches that sound>.
+Keep the character exactly as in the start image.
+```
+
+### Video 10 example (first piece, 0–12.8 s)
+```
+The chubby 3D cartoon hillbilly cowboy sings and talks to camera EXACTLY to the reference audio, perfectly lip synced to every word, mouth closed in the pauses. Big silly comedic acting, 3D cartoon style, warm barn.
+0.5-4.3s he strums his guitar and sings earnestly, eyes closed, swaying, "Every day, I'm trying to find a way".
+5.0-8.5s he suddenly stops strumming, opens his eyes, frowns, waves one hand and shakes his head, embarrassed, talking to the camera: "Wait, that's not it. That's not how I sing the song. Let me try that again." He cracks his knuckles and rolls his shoulders.
+8.8-11.6s he counts in, "1, 2, 1, 2, 3, 4", nodding his head and tapping his foot hard on every number.
+11.6-12.8s he bursts into a big proud belt, "Give me a break", strumming hard, slow camera push-in.
+Keep the character exactly as in the start image.
+```
+
+### Rules that made it work
+- Give each phrase one physical gag that acts out the words. Examples: waving off a bad take, cracking knuckles, a foot tap on every count, scratching his head under the tiny hat, a sheepish shrug to camera.
+- Turn real sounds in the recording into gags. The thump after "Oops" became the guitar slipping off his lap.
+- Quote the exact words. Mouth-shape instructions aren't needed with this pipeline.
+- Keep prompts short.
+
+## What not to do (learned the hard way)
+- **Seedance 2.5 and MAGI-2:** they re-sing the audio in an imitation voice, so the lips don't match the real recording. Use them only for an optional invented punchline of 25% or less.
+- **Runway talking video:** it gives a horizontal talking head with small mouth movement and no acting.
+- **Intone:** it fails on coughs and other non-voice sounds.
+- **Wan 2.7 alone:** the voice is correct but the lips are weak. Always finish with Sync Lipsync 3.
+
+## Environment notes
+- This container can download Higgsfield generation outputs (`d8j0ntlcm91z4.cloudfront.net`).
+- It cannot download Higgsfield uploads, Runway outputs or Epidemic Sound files. Do mixing in the Higgsfield sandbox; the final file comes back as the Sync Lipsync output.
