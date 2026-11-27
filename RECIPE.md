@@ -73,3 +73,9 @@ Keep the character exactly as in the start image.
 ## Environment notes
 - This container can download Higgsfield generation outputs (`d8j0ntlcm91z4.cloudfront.net`).
 - It cannot download Higgsfield uploads, Runway outputs or Epidemic Sound files. Do mixing in the Higgsfield sandbox; the final file comes back as the Sync Lipsync output.
+
+## Duets (video 11)
+1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.
+2. **Who sings what:** tell the voices apart by pitch. His voice sits around 90–160 Hz, hers around 200–380 Hz.
+3. **Wan prompt:** name the singer on every line ("the COWBOY…", "the WIFE…"). Add "Only the person speaking moves their mouth."
+4. **Sync Lipsync 3:** give one segment per turn, each with `active_speaker_detection: {frame_number: 0, coordinates: [x, y]}` on that singer's face. In the wide two-shot the cowboy's face is at about (200, 320) and the wife's at about (525, 345) in a 720x1280 frame. Check the face positions on a few frames first.
