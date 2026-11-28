@@ -74,6 +74,10 @@ Keep the character exactly as in the start image.
 - This container can download Higgsfield generation outputs (`d8j0ntlcm91z4.cloudfront.net`).
 - It cannot download Higgsfield uploads, Runway outputs or Epidemic Sound files. Do mixing in the Higgsfield sandbox; the final file comes back as the Sync Lipsync output.
 
+## Duets: two approved styles (the creator "loves both", video 12 vs 12b)
+- **Real voices (default):** Wan 2.7 + sound effects + Sync Lipsync 3, as below. Your real voices; about 120–135 credits for 26 s.
+- **Seedance-only (alternative):** one Seedance 2.5 `omni_reference` pass, 720p, with the duet start image + the full recording as the audio reference. Use a lip-sync-first prompt: every line with speaker and timing, "only the person speaking moves their mouth", mouth-shape rules, Dani adoring between her lines, sound effects asked for in the prompt. It re-sings in imitation voices, and the real voice can't be laid over it. About 7 credits/s (189 for 27 s). Offer it as a second version when the creator wants one.
+
 ## Duets (video 11)
 1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.
 2. **Who sings what:** tell the voices apart by pitch. His voice sits around 90–160 Hz, hers around 200–380 Hz.
