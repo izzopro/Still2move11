@@ -78,6 +78,11 @@ Keep the character exactly as in the start image.
 - **Real voices (default):** Wan 2.7 + sound effects + Sync Lipsync 3, as below. Your real voices; about 120–135 credits for 26 s.
 - **Seedance-only (alternative):** one Seedance 2.5 `omni_reference` pass, 720p, with the duet start image + the full recording as the audio reference. Use a lip-sync-first prompt: every line with speaker and timing, "only the person speaking moves their mouth", mouth-shape rules, Dani adoring between her lines, sound effects asked for in the prompt. It re-sings in imitation voices, and the real voice can't be laid over it. About 7 credits/s (189 for 27 s). Offer it as a second version when the creator wants one.
 
+## Solo Seedance-only version (video 14)
+- One Seedance 2.5 `omni_reference` pass at 720p 9:16: `image_references` = the solo start frame `26cb4355-…`, `audio_references` = the recording, `duration` = the audio length rounded up. Cost is about 7 credits/s (about 168 for 24 s).
+- **Extra gag sounds (a fart, for example):** mix the library effect into the audio reference itself, in a pause. If the pause is too short, open it up with about 1 s of silence first. Then name the sound and its exact time in the prompt. Seedance reproduces it and acts it out. Video 14 did this with "Farts, Designed, Fart, Long 01" at 14.35 s: a red-faced strain on the high note, a fart, the hat popping off, a green gas cloud, a nose pinch.
+- Use the same lip-sync-first prompt as the duet version: exact words with timings, mouth-shape rules, one physical gag per line, and a SOUND section that says no music bed and no text.
+
 ## Duets (video 11)
 1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.
 2. **Who sings what:** tell the voices apart by pitch. His voice sits around 90–160 Hz, hers around 200–380 Hz.
