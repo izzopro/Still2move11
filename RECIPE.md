@@ -83,6 +83,11 @@ Keep the character exactly as in the start image.
 - **Extra gag sounds (a fart, for example):** mix the library effect into the audio reference itself, in a pause. If the pause is too short, open it up with about 1 s of silence first. Then name the sound and its exact time in the prompt. Seedance reproduces it and acts it out. Video 14 did this with "Farts, Designed, Fart, Long 01" at 14.35 s: a red-faced strain on the high note, a fart, the hat popping off, a green gas cloud, a nose pinch.
 - Use the same lip-sync-first prompt as the duet version: exact words with timings, mouth-shape rules, one physical gag per line, and a SOUND section that says no music bed and no text.
 
+## Bleeping curses (video 15)
+- Find each curse word's exact span. Whisper word times can be off on yelled words, so re-transcribe a short crop around the word and check the loudness and pitch frames. Then replace that span (about ±0.02 s) with a 1 kHz sine tone at about 0.9 × the voice peak, with 6 ms fades.
+- Bleep before cutting the Wan pieces, so Wan and Sync both get the bleeped audio. Keep the bleep inside that speaker's Sync segment so the mouth keeps moving under it.
+- **Tense or annoyed duets:** when the creator asks for it, this replaces Dani's usual adoring direction for that video. Use petty gags in the pauses: an eye roll, scooting her stool away, yanking his guitar strings, a record scratch after a curse, a smack with the pink hat.
+
 ## Duets (video 11)
 1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.
 2. **Who sings what:** tell the voices apart by pitch. His voice sits around 90–160 Hz, hers around 200–380 Hz.
