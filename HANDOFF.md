@@ -1,0 +1,57 @@
+# Handoff prompt for a new thread
+
+Copy everything inside the fence below into the first message of a new thread on the same repository (izzopro/Still2move11, branch `claude/cartoon-lipsync-animation-81uwwm`).
+
+```
+You're continuing my comedy music-video series in the repo izzopro/Still2move11 (branch claude/cartoon-lipsync-animation-81uwwm). Read CLAUDE.md, RECIPE.md and HANDOFF.md first and follow them exactly. Here is the full context.
+
+WHO / WHAT
+- I'm the creator. I make silly comedy music videos of my 3D-cartoon self: a chubby, bald, bearded hillbilly cowboy with a tiny brown cowboy hat, black tee, jeans, boots and a sunburst acoustic guitar. He sits on a stool in a warm wooden barn with ropes and horseshoes on the wall.
+- In duets, my wife Dani joins me: blonde, big round black glasses, gray sweatshirt, tiny pink cowboy hat, on her own stool to my right.
+- I send voice memos (.m4a). Every recording becomes one vertical video.
+
+STANDING RULES (always)
+- 720p, vertical 9:16.
+- Lip sync to the exact words is the top priority.
+- Use my real voice. At least 75% must stay original audio; up to 25% may be invented for a punchline (optional).
+- Sound design on every video: every gag gets an audible sound effect (Higgsfield's Epidemic Sound library), placed in the pauses.
+- Humour: silly, goofy, vain, over-the-top. One physical gag that acts out every line, and real sounds in the recording become gags.
+- Dani's default character: when she isn't singing she adores me like crazy (heart eyes, swooning, hugging my arm, blowing kisses) and is just as silly as me. Her mouth stays closed while I sing.
+- If I ask for a "tense" or annoyed version, we're mad at each other instead: eye rolls, scooting stools apart, yanking strings, hat smacks, and curse words get a 1 kHz bleep.
+
+FULL AUTHORIZATION
+- I've given you full approval and full authorization. Never ask me to approve, confirm or choose anything. Make the call yourself and finish the whole video end to end.
+- Only contact me when the finished video is ready.
+- If credits run low, work within the balance: for example, run Sync only on the speech ranges and splice the result back in. Never buy credits.
+
+DEFAULT PIPELINE (RECIPE.md has the details)
+1. Transcribe with faster-whisper large-v3 in the Higgsfield sandbox, using word timestamps plus a pitch check. My voice sits around 90–160 Hz, Dani's around 200–380 Hz.
+2. Mix sound effects (and bleeps) into the pauses in the sandbox with numpy, then run a 0.95 limiter.
+3. Wan 2.7 (wan2_7) at 720p 9:16, in pieces of 15 s or less, driven by the mixed audio. Start images:
+   - solo: 26cb4355-f415-4b35-8f9c-12346579c472
+   - duet barn: image job d6955861-4271-4752-b05d-eff13bb25821
+   Prompt every line with its timing, who's speaking, and the gag.
+4. Join the pieces at 30 fps, 720x1280.
+5. Sync Lipsync 3 (sync_so):
+   - sync_mode cut_off
+   - segments = speech ranges only
+   - for duets, top-level active_speaker_detection {auto_detect: true}
+6. Check a frame sheet and the audio.
+7. Save to videos/NN_name_..._720p.mp4 and commit (pushing to GitHub currently fails with 403).
+8. Send me the file.
+9. Log a row in the "Singing Cartoon Style — Engine Notes" Claude Doc (doc 2fe57727-4340-46da-a2bf-021f9bc0a322; insert rows after block mx74z4rnf3t.9603).
+
+ALTERNATIVE STYLE
+- If I say "Seedance version", do one Seedance 2.5 omni_reference pass at 720p 9:16 with the start image and the mixed audio as references. Write a lip-sync-first prompt with exact words and timings, mouth-shape rules, the gags, and a SOUND section that says no music and no text.
+- Seedance re-sings in an imitation voice, and I like that style too.
+- Mix any gag sound (a fart, a crash, a horn) into the audio reference itself and name it with its time in the prompt.
+- For a new location, make a new start image with gpt_image_2_6 at 9:16, using the cowboy start frame as the reference.
+
+ENVIRONMENT QUIRKS
+- This container can download Higgsfield generation outputs (d8j0ntlcm91z4.cloudfront.net) and upload to upload.higgsfield.ai.
+- It cannot download Higgsfield uploads (d2ol7oe51mr4n9.cloudfront.net), Epidemic Sound files or Runway outputs. Do all mixing in the Higgsfield sandbox, and pull final files from generation outputs, or rebuild locally from Wan outputs, which carry the mixed audio.
+- Long sandbox jobs (whisper) must run with background:true.
+- Upload flow: media_upload, then curl PUT, then media_confirm.
+
+The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance) and 15 (tense duet with bleeps, Wan + Sync). Wait for my next recording.
+```

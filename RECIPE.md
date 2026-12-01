@@ -88,6 +88,13 @@ Keep the character exactly as in the start image.
 - Bleep before cutting the Wan pieces, so Wan and Sync both get the bleeped audio. Keep the bleep inside that speaker's Sync segment so the mouth keeps moving under it.
 - **Tense or annoyed duets:** when the creator asks for it, this replaces Dani's usual adoring direction for that video. Use petty gags in the pauses: an eye roll, scooting her stool away, yanking his guitar strings, a record scratch after a curse, a smack with the pink hat.
 
+## Low credits: lip-sync only the speech (video 15)
+- Sync costs about 3.6 credits per second of input video. If the balance is short, cut the joined Wan video and the mix into clips that hold only the speech. Skip the long pauses and the action-only tail, and cut on 30 fps frame boundaries.
+- Run Sync on each clip, with segment times relative to the clip.
+- Rebuild the video locally: the Wan parts come from the downloaded Wan outputs (they carry the mixed audio), and the Sync clips use their own audio.
+- Check the audio envelope lag of each clip against the Wan audio; it should be 50 ms or less.
+- Video 15 cost 69 credits this way instead of 90.
+
 ## Duets (video 11)
 1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.
 2. **Who sings what:** tell the voices apart by pitch. His voice sits around 90–160 Hz, hers around 200–380 Hz.
