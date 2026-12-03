@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Super Speller Arcade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speller Arcade">
+<meta name="theme-color" content="#1b1147">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<section id="s-profiles" class="screen bg on">
+  <h1>Who is playing?</h1>
+  <div id="profiles" class="profiles"></div>
+  <button id="parent-btn" class="hold" aria-label="Grown-ups: press and hold">
+    <span class="gear">⚙️</span><span class="small">Grown-ups: hold</span><i></i>
+  </button>
+</section>
+
+<section id="s-menu" class="screen bg">
+  <header class="bar">
+    <button id="menu-back" class="round" aria-label="Back">◀</button>
+    <button id="menu-me" class="round me" aria-label="Change my animal"></button>
+    <div class="coins"><span class="coin"></span><b id="menu-coins">0</b></div>
+    <span class="grow"></span>
+    <button id="menu-stickers" class="pill" aria-label="My stickers">⭐ <b id="menu-nstick">0</b></button>
+  </header>
+  <div id="cards" class="cards"></div>
+</section>
+
+<section id="s-stickers" class="screen bg">
+  <header class="bar">
+    <button class="round" data-go="menu" aria-label="Back">◀</button>
+    <h2>My stickers</h2>
+  </header>
+  <div id="sticker-grid" class="grid"></div>
+</section>
+
+<section id="s-avatars" class="screen bg">
+  <header class="bar">
+    <button class="round" data-go="menu" aria-label="Back">◀</button>
+    <h2>Pick your animal</h2>
+  </header>
+  <div id="avatar-grid" class="grid big"></div>
+</section>
+
+<section id="s-parent" class="screen bg scroll">
+  <header class="bar">
+    <button class="round" data-go="profiles" aria-label="Back">◀</button>
+    <h2>Grown-ups corner</h2>
+  </header>
+  <div id="parent-body" class="parent"></div>
+</section>
+
+<section id="s-pause" class="screen dim">
+  <div class="row">
+    <button id="p-quit" class="big-btn" aria-label="Games">🏠</button>
+    <button id="p-resume" class="big-btn go" aria-label="Keep playing">▶</button>
+    <button id="p-sound" class="big-btn" aria-label="Sound">🔊</button>
+  </div>
+</section>
+
+<section id="s-reward" class="screen clear">
+  <div class="row bottom">
+    <button id="r-menu" class="big-btn" aria-label="Games">🏠</button>
+    <button id="r-again" class="big-btn go" aria-label="Play again">▶</button>
+  </div>
+</section>
+
+<div id="rotate"><div class="phone">📱</div><p>Turn it sideways!</p></div>
+<div id="safe-probe"></div>
+
+<script src="js/words.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/games/sillystring.js"></script>
+<script src="js/games/crashdash.js"></script>
+<script src="js/games/treasuredig.js"></script>
+<script src="js/hub.js"></script>
+</body>
+</html>

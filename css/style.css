@@ -1,0 +1,147 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #1b1147; color: #fff;
+  font-family: "Chalkboard SE", "Comic Sans MS", "Trebuchet MS", "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: none; overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+button:active { transform: translateY(3px) scale(.97); }
+
+#game { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: none; touch-action: none; }
+#safe-probe {
+  position: fixed; visibility: hidden; pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.screen {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; flex-direction: column; align-items: center;
+  padding: calc(env(safe-area-inset-top) + 1.5vh) calc(env(safe-area-inset-right) + 2.5vw)
+           calc(env(safe-area-inset-bottom) + 1.5vh) calc(env(safe-area-inset-left) + 2.5vw);
+}
+.screen.on { display: flex; }
+.bg { background: radial-gradient(circle at 25% 15%, #6a45ea 0%, #2a1a78 55%, #1b1147 100%); }
+.dim { background: rgba(15, 10, 50, .72); justify-content: center; }
+.clear { background: transparent; pointer-events: none; justify-content: flex-end; }
+.clear button { pointer-events: auto; }
+.scroll { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+h1 { font-size: clamp(22px, 8vh, 56px); margin: 1vh 0 0; text-shadow: 0 .5vh 0 rgba(0, 0, 0, .3); }
+h2 { font-size: clamp(18px, 5.5vh, 36px); margin: 0 0 0 1.5vw; }
+
+/* ---------- player picker ---------- */
+.profiles { flex: 1; display: flex; gap: 4vw; align-items: center; justify-content: center; width: 100%; }
+.pbtn {
+  width: min(25vw, 46vh); height: min(25vw, 46vh); border-radius: 26%;
+  font-size: min(13vw, 24vh); line-height: 1; position: relative;
+  box-shadow: 0 1.4vh 0 rgba(0, 0, 0, .3), inset 0 -1.2vh 0 rgba(0, 0, 0, .14), inset 0 1vh 0 rgba(255, 255, 255, .25);
+  display: flex; align-items: center; justify-content: center;
+}
+.pbtn .lvl {
+  position: absolute; left: 0; right: 0; bottom: 6%; font-size: min(3vw, 5.4vh); letter-spacing: .1em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+.hold {
+  position: absolute; right: calc(env(safe-area-inset-right) + 14px); top: calc(env(safe-area-inset-top) + 10px);
+  background: rgba(255, 255, 255, .14); border-radius: 999px; padding: 6px 12px 6px 8px;
+  display: flex; align-items: center; gap: 6px; overflow: hidden;
+}
+.hold .gear { font-size: clamp(16px, 5vh, 26px); }
+.hold .small { font-size: clamp(10px, 3vh, 14px); opacity: .85; }
+.hold i { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: rgba(255, 255, 255, .28); }
+.hold.holding i { width: 100%; transition: width 1.5s linear; }
+
+/* ---------- top bar ---------- */
+.bar { width: 100%; display: flex; align-items: center; gap: 1.6vw; flex: 0 0 auto; min-height: clamp(44px, 13vh, 76px); }
+.grow { flex: 1; }
+.round {
+  width: clamp(44px, 12vh, 70px); height: clamp(44px, 12vh, 70px); border-radius: 50%; flex: 0 0 auto;
+  background: rgba(255, 255, 255, .18); font-size: clamp(18px, 5.5vh, 32px); line-height: 1;
+  box-shadow: 0 .7vh 0 rgba(0, 0, 0, .25);
+}
+.round.me { font-size: clamp(24px, 8vh, 46px); }
+.coins, .pill {
+  background: rgba(255, 255, 255, .16); border-radius: 999px; padding: 0 2.2vh; height: clamp(40px, 10.5vh, 60px);
+  display: flex; align-items: center; gap: 1.2vh; font-size: clamp(16px, 5vh, 30px); font-weight: 900;
+}
+.pill { box-shadow: 0 .7vh 0 rgba(0, 0, 0, .25); }
+.coin {
+  width: clamp(18px, 5.2vh, 30px); height: clamp(18px, 5.2vh, 30px); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #ffd23f 55%, #c98a00); border: 2px solid #c98a00;
+}
+
+/* ---------- game picker: one swipeable shelf of big cards ---------- */
+.cards {
+  flex: 1; width: 100%; display: flex; align-items: center; gap: 2.4vw;
+  overflow-x: auto; overflow-y: hidden; touch-action: pan-x; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity; padding: 1vh 1vw 2.5vh; scrollbar-width: none;
+}
+.cards::-webkit-scrollbar { display: none; }
+.card {
+  --ch: min(68vh, 420px);
+  flex: 0 0 auto; height: var(--ch); width: calc(var(--ch) * .82); border-radius: calc(var(--ch) * .09);
+  scroll-snap-align: center; position: relative; overflow: hidden; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  box-shadow: 0 1.4vh 0 rgba(0, 0, 0, .3), inset 0 1vh 0 rgba(255, 255, 255, .25);
+}
+.card .art { position: absolute; left: 0; right: 0; top: 15%; font-size: calc(var(--ch) * .34); line-height: 1; }
+.card .art small { position: absolute; right: 12%; top: -6%; font-size: calc(var(--ch) * .15); transform: rotate(14deg); }
+.card .name {
+  width: 100%; padding: calc(var(--ch) * .03) 6% calc(var(--ch) * .045); background: rgba(15, 10, 50, .42);
+  font-size: calc(var(--ch) * .074); font-weight: 900; line-height: 1.12;
+}
+.card .land { display: block; font-size: calc(var(--ch) * .05); font-weight: 400; opacity: .85; margin-bottom: 2px; }
+.card .stars { position: absolute; top: 3%; left: 0; right: 0; font-size: calc(var(--ch) * .065); letter-spacing: .12em; }
+.card .stars span { opacity: .3; }
+.card .stars span.on { opacity: 1; }
+.card.soon { filter: saturate(.25) brightness(.72); }
+.card.soon .lock { position: absolute; top: 4%; right: 6%; font-size: calc(var(--ch) * .1); }
+
+/* ---------- sticker book / animal picker ---------- */
+.grid {
+  flex: 1; width: 100%; overflow-y: auto; touch-action: pan-y; align-content: flex-start;
+  display: flex; flex-wrap: wrap; gap: 1.6vh; justify-content: center; padding: 2vh 0;
+}
+.grid .cell {
+  width: clamp(44px, 15vh, 84px); height: clamp(44px, 15vh, 84px); border-radius: 22%;
+  background: rgba(255, 255, 255, .12); font-size: clamp(24px, 9vh, 50px); line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.grid .cell.empty { opacity: .35; font-size: clamp(16px, 5vh, 28px); }
+.grid.big .cell { width: clamp(60px, 22vh, 120px); height: clamp(60px, 22vh, 120px); font-size: clamp(34px, 13vh, 72px); box-shadow: 0 .8vh 0 rgba(0, 0, 0, .25); }
+.grid.big .cell.sel { background: #ffd23f; }
+
+/* ---------- pause + reward buttons ---------- */
+.row { display: flex; gap: 5vw; align-items: center; justify-content: center; }
+.row.bottom { width: 100%; justify-content: space-between; align-items: flex-end; padding: 0 3vw; margin-bottom: 4vh; }
+.big-btn {
+  width: clamp(64px, 20vh, 110px); height: clamp(64px, 20vh, 110px); border-radius: 28%;
+  background: #7c5cff; font-size: clamp(28px, 9.5vh, 54px); line-height: 1;
+  box-shadow: 0 1.2vh 0 rgba(0, 0, 0, .35), inset 0 .8vh 0 rgba(255, 255, 255, .25);
+}
+.big-btn.go { background: #2fbf71; width: clamp(84px, 27vh, 150px); height: clamp(84px, 27vh, 150px); font-size: clamp(38px, 13vh, 76px); }
+
+/* ---------- grown-ups corner ---------- */
+.parent { width: min(100%, 860px); font-size: 15px; padding-bottom: 4vh; font-family: "Segoe UI", Roboto, system-ui, sans-serif; }
+.parent .kid { background: rgba(255, 255, 255, .1); border-radius: 16px; padding: 10px 14px; margin: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.parent .kid .face { font-size: 34px; width: 44px; text-align: center; }
+.parent .opt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.parent .opt b { font-weight: 600; opacity: .85; margin-right: 2px; }
+.parent .seg { background: rgba(255, 255, 255, .14); border-radius: 10px; padding: 8px 12px; min-height: 38px; }
+.parent .seg.on { background: #ffd23f; color: #1b1147; font-weight: 700; }
+.parent textarea {
+  width: 100%; min-height: 70px; border-radius: 12px; border: 0; padding: 10px; font: inherit;
+  -webkit-user-select: text; user-select: text; touch-action: auto;
+}
+.parent p { margin: 12px 0 6px; opacity: .9; }
+.parent .danger { background: #ef4444; border-radius: 10px; padding: 9px 14px; }
+
+/* ---------- rotate prompt (the games are landscape) ---------- */
+#rotate {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: #1b1147; text-align: center;
+}
+#rotate .phone { font-size: 22vw; animation: tip 1.8s ease-in-out infinite; }
+#rotate p { font-size: 7vw; font-weight: 900; margin: 2vh 0 0; }
+@keyframes tip { 0%, 20% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { #rotate { display: flex; } }

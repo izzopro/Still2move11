@@ -1,0 +1,165 @@
+/* Menus: who is playing, game shelf, stickers, pause, reward buttons, grown-ups corner. */
+(function () {
+  'use strict';
+  const G = window.G;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const SCREENS = ['profiles', 'menu', 'stickers', 'avatars', 'parent', 'pause', 'reward'];
+
+  // Games still to come, shown as locked cards so the kids can see what is next.
+  const SOON = [
+    { title: 'Glitter Balloon Pop', land: 'Cloud Kingdom', icon: '🎈', colors: ['#f472b6', '#c084fc'] },
+    { title: 'Zombie Dart Dash', land: 'Silly Spooky Town', icon: '🧟', colors: ['#84cc16', '#22c55e'] },
+    { title: 'Bridge Builder Canyon', land: 'Rocky Canyon', icon: '🌉', colors: ['#fb923c', '#f43f5e'] },
+    { title: 'Monster Truck Smash', land: 'Turbo Town', icon: '🚚', colors: ['#ef4444', '#f59e0b'] },
+    { title: 'Space Sparkle Blaster', land: 'Star Land', icon: '🚀', colors: ['#6366f1', '#0ea5e9'] },
+    { title: 'Pirate Splash Cannon', land: 'Pirate Island', icon: '⛵', colors: ['#06b6d4', '#3b82f6'] },
+    { title: 'Lava Leap', land: 'Volcano Land', icon: '🌋', colors: ['#f97316', '#dc2626'] },
+  ];
+
+  function show(name) {
+    SCREENS.forEach((s) => $('s-' + s).classList.toggle('on', s === name));
+  }
+  function click() { G.unlockAudio(); G.sfx('click'); }
+  function goFull() {
+    try {
+      const d = document.documentElement;
+      if (!document.fullscreenElement && d.requestFullscreen && window.self === window.top) {
+        d.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+        }).catch(() => {});
+      }
+    } catch (e) { /* not available: fine */ }
+  }
+
+  /* ---------- who is playing ---------- */
+  function levelDots(p) {
+    const n = p.help === 'show' ? 1 : p.help === 'flash' ? 2 : 3;
+    return '★'.repeat(n);
+  }
+  function buildProfiles() {
+    const box = $('profiles'); box.innerHTML = '';
+    G.data.profiles.forEach((p, i) => {
+      const b = el('button', 'pbtn', p.avatar + '<span class="lvl">' + levelDots(p) + '</span>');
+      b.style.background = p.color;
+      b.setAttribute('aria-label', 'Player ' + (i + 1));
+      b.onclick = () => { click(); G.data.current = i; G.save(); goFull(); buildMenu(); show('menu'); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- game shelf ---------- */
+  function buildMenu() {
+    const p = G.prof;
+    $('menu-me').textContent = p.avatar;
+    $('menu-me').style.background = p.color;
+    $('menu-coins').textContent = p.coins;
+    $('menu-nstick').textContent = p.stickers.length;
+    const box = $('cards'); box.innerHTML = '';
+    G.order.forEach((id) => {
+      const d = G.games[id], st = p.stars[id] || 0;
+      const c = el('button', 'card');
+      c.style.background = 'linear-gradient(160deg,' + d.colors[0] + ',' + d.colors[1] + ')';
+      c.innerHTML = '<div class="stars">' + [1, 2, 3].map((n) => '<span class="' + (n <= st ? 'on' : '') + '">⭐</span>').join('') + '</div>' +
+        '<div class="art">' + d.icon + '<small>' + (d.icon2 || '') + '</small></div>' +
+        '<div class="name"><span class="land">' + d.land + '</span>' + d.title + '</div>';
+      c.onclick = () => { click(); G.say(d.title); show(null); G.startGame(id); };
+      box.appendChild(c);
+    });
+    SOON.forEach((d) => {
+      const c = el('button', 'card soon');
+      c.style.background = 'linear-gradient(160deg,' + d.colors[0] + ',' + d.colors[1] + ')';
+      c.innerHTML = '<div class="lock">🔒</div><div class="art">' + d.icon + '</div>' +
+        '<div class="name"><span class="land">' + d.land + '</span>' + d.title + '</div>';
+      c.onclick = () => { G.unlockAudio(); G.sfx('bad'); G.say('Coming soon'); };
+      box.appendChild(c);
+    });
+  }
+  $('menu-back').onclick = () => { click(); buildProfiles(); show('profiles'); };
+  $('menu-stickers').onclick = () => {
+    click();
+    const g = $('sticker-grid'); g.innerHTML = '';
+    const have = G.prof.stickers;
+    G.STICKERS.forEach((s) => g.appendChild(el('div', 'cell' + (have.indexOf(s) < 0 ? ' empty' : ''), have.indexOf(s) < 0 ? '?' : s)));
+    show('stickers');
+  };
+  $('menu-me').onclick = () => {
+    click();
+    const g = $('avatar-grid'); g.innerHTML = '';
+    G.AVATARS.forEach((a) => {
+      const b = el('button', 'cell' + (a === G.prof.avatar ? ' sel' : ''), a);
+      b.onclick = () => { click(); G.prof.avatar = a; G.save(); buildMenu(); show('menu'); };
+      g.appendChild(b);
+    });
+    show('avatars');
+  };
+  document.querySelectorAll('[data-go]').forEach((b) => {
+    b.onclick = () => { click(); const t = b.getAttribute('data-go'); if (t === 'profiles') buildProfiles(); else buildMenu(); show(t); };
+  });
+
+  /* ---------- pause + reward ---------- */
+  function soundIcon() { $('p-sound').textContent = G.data.sound ? '🔊' : '🔇'; }
+  $('p-resume').onclick = () => { click(); G.resume(); };
+  $('p-quit').onclick = () => { click(); G.quit(); buildMenu(); show('menu'); };
+  $('p-sound').onclick = () => { G.data.sound = !G.data.sound; G.save(); soundIcon(); click(); };
+  $('r-again').onclick = () => { click(); show(null); G.startGame(G.def.id); };
+  $('r-menu').onclick = () => { click(); G.quit(); buildMenu(); show('menu'); };
+  G.ui = {
+    pause(on) { soundIcon(); show(on ? 'pause' : null); },
+    rewardButtons(on) { if (G.state === 'reward') show(on ? 'reward' : null); },
+  };
+
+  /* ---------- grown-ups corner (press and hold to open) ---------- */
+  const hold = $('parent-btn');
+  let holdT = 0;
+  const endHold = () => { clearTimeout(holdT); hold.classList.remove('holding'); };
+  hold.addEventListener('pointerdown', () => {
+    hold.classList.add('holding');
+    holdT = setTimeout(() => { endHold(); buildParent(); show('parent'); }, 1500);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => hold.addEventListener(ev, endHold));
+
+  function seg(label, opts, value, onPick) {
+    const wrap = el('div', 'opt', '<b>' + label + '</b>');
+    opts.forEach((o) => {
+      const b = el('button', 'seg' + (o[0] === value ? ' on' : ''), o[1]);
+      b.onclick = () => { onPick(o[0]); G.save(); buildParent(); };
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+  function buildParent() {
+    const box = $('parent-body'); box.innerHTML = '';
+    box.appendChild(el('p', '', 'Set each child’s word list and how much help they get. Everything saves on this device only.'));
+    G.data.profiles.forEach((p) => {
+      const row = el('div', 'kid');
+      row.appendChild(el('div', 'face', p.avatar));
+      row.appendChild(seg('Words', [['short', '3 letters'], ['medium', '4 letters'], ['long', '5+ letters'], ['all', 'All']], p.words, (v) => { p.words = v; }));
+      row.appendChild(seg('Help', [['show', 'Show the word'], ['flash', 'Flash, then hide'], ['listen', 'Listen only']], p.help, (v) => { p.help = v; }));
+      box.appendChild(row);
+    });
+    box.appendChild(el('p', '', 'Extra spelling words for this week (separate with spaces or commas). ' + window.WORDS.length + ' words are built in.'));
+    const ta = el('textarea');
+    ta.value = G.data.extra || '';
+    ta.placeholder = 'example: jump, went, said';
+    ta.oninput = () => { G.data.extra = ta.value; G.save(); };
+    box.appendChild(ta);
+    box.appendChild(seg('Sound', [[true, 'On'], [false, 'Off']], G.data.sound, (v) => { G.data.sound = v; }));
+    const reset = el('button', 'danger', 'Erase all coins, stickers and settings');
+    let armed = false;
+    reset.onclick = () => {
+      if (!armed) { armed = true; reset.textContent = 'Tap again to erase everything'; return; }
+      G.resetData(); buildParent();
+    };
+    box.appendChild(el('p', '', ''));
+    box.appendChild(reset);
+  }
+
+  buildProfiles();
+  show('profiles');
+
+  // Offline support when served from a real web address.
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
