@@ -211,6 +211,8 @@
             for (let j = balloons.length - 1; j >= 0; j--) {
               const bl = balloons[j];
               if (bl.grow > 0.6 && G.dist(b.x, b.y, bl.x, bl.y - 30) < 42) {
+                // standing inside a wrong balloon must not swallow every shot
+                if (bl.ch !== G.spell.need && G.dist(p.x, p.y, bl.x, bl.y - 30) < 60) continue;
                 dead = true;
                 if (bl.cool > 0) break;
                 const res = G.spell.hit(bl.ch);
