@@ -270,10 +270,12 @@
         for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       } catch (e) { ac = null; }
     }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); // iPads also "interrupt" sound
     return ac;
   }
   G.unlockAudio = audio;
+  /* any later tap wakes the sound again after the iPad was locked or switched apps */
+  ['pointerdown', 'touchend'].forEach((n) => window.addEventListener(n, () => { if (ac) audio(); }, true));
   function tone(f, d, type, vol, slide, delay) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + (delay || 0);
@@ -328,14 +330,76 @@
   };
   G.canSpeak = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
   G.say = function (text) {
+    G.hush();
     if (!G.data.sound || !G.canSpeak) return;
     try {
-      const s = window.speechSynthesis;
-      s.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 0.8; u.pitch = 1.1; u.lang = 'en-US';
-      s.speak(u);
+      window.speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }
+  };
+
+  /* ---------------- recorded spelling words (voice/<word>.mp3) ---------------- */
+  const recorded = new Set(self.VOICE_WORDS || []);
+  const clips = {}, decoded = {}, broken = {};
+  const voice = (G.voice = { played: 0, fallback: 0, last: '', source: null, turn: 0 });
+  function clip(w) {
+    if (!clips[w]) {
+      clips[w] = fetch('voice/' + w + '.mp3').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+      clips[w].catch(() => { delete clips[w]; }); // try again next time
+    }
+    return clips[w];
+  }
+  function decode(a, w) {
+    if (!decoded[w]) {
+      decoded[w] = clip(w).then((bytes) => new Promise((ok, no) => { a.decodeAudioData(bytes.slice(0), ok, no); }));
+      decoded[w].catch(() => { delete decoded[w]; });
+    }
+    return decoded[w];
+  }
+  /* download them a few at a time, so they are ready and saved for playing offline */
+  if (window.fetch) {
+    const queue = Array.from(recorded);
+    const next = () => { const w = queue.shift(); if (w) clip(w).then(next, next); };
+    for (let i = 0; i < 4; i++) next();
+  }
+  G.loadVoice = (w) => { const a = audio(); return a ? decode(a, w) : Promise.reject(new Error('no audio')); };
+  /* stop whatever is being said */
+  G.hush = function () {
+    voice.turn++;
+    if (voice.source) { try { voice.source.stop(); } catch (e) { /* ignore */ } voice.source = null; }
+    try { if (G.canSpeak) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  };
+  /* can this device let a child hear this word? */
+  G.canHear = (w) => G.canSpeak || (recorded.has(w) && !broken[w] && !!(window.AudioContext || window.webkitAudioContext));
+  /* say a spelling word: the recording if there is one, else the device's own voice, else onSilent() */
+  G.sayWord = function (w, onSilent) {
+    G.hush();
+    if (!G.data.sound) return;
+    const mine = voice.turn;
+    const fallback = () => {
+      if (mine !== voice.turn) return;
+      voice.fallback++;
+      if (G.canSpeak) G.say(w); else if (onSilent) onSilent();
+    };
+    const a = recorded.has(w) ? audio() : null;
+    if (!a) { fallback(); return; }
+    let over = false;
+    const late = setTimeout(() => { over = true; fallback(); }, 2500);
+    decode(a, w).then((buf) => {
+      if (over) return;
+      clearTimeout(late);
+      const play = () => {
+        if (mine !== voice.turn) return;
+        if (a.state !== 'running') { fallback(); return; }
+        const src = a.createBufferSource(), gain = a.createGain();
+        src.buffer = buf; gain.gain.value = 1.7; // the master volume is turned down for effects
+        src.connect(gain); gain.connect(master); src.start();
+        voice.source = src; voice.played++; voice.last = w;
+        src.onended = () => { if (voice.source === src) voice.source = null; };
+      };
+      if (a.state === 'running') play(); else { a.resume().catch(() => {}); setTimeout(play, 250); }
+    }, () => { if (over) return; clearTimeout(late); broken[w] = true; fallback(); });
   };
   G.vibrate = function (ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* ignore */ } };
 
@@ -487,13 +551,14 @@
       this.idx = 0; this.miss = 0; this.since = 0; this.bounce = -1;
       const prev = this.mode;
       this.mode = this.plan[Math.min(this.count, this.plan.length - 1)] || 'show';
-      this.reveal = this.mode === 'flash' ? 3.2 : this.mode === 'listen' && !G.canSpeak ? 2.2 : 0;
+      this.reveal = this.mode === 'flash' ? 3.2 : this.mode === 'listen' && !G.canHear(this.word) ? 2.2 : 0;
       if (!this.first && this.mode !== prev) {
         G.toast(this.mode === 'flash' ? '⚡ Memory time! ⚡' : '👂 Listen only! 👂', '#ffd23f');
       }
       const w = this.word, wait = this.first ? 1700 : this.mode !== prev ? 900 : 350; // let the game's name finish first
       this.first = false;
-      setTimeout(() => { if (spell.word === w && G.state === 'play') G.say(w); }, wait);
+      if (G.data.sound) G.loadVoice(w).catch(() => {}); // get it ready before it is needed
+      setTimeout(() => { if (spell.word === w && G.state === 'play') spell.speak(); }, wait);
     },
     get need() { return this.word[this.idx]; },
     get decoys() { return this.mode === 'show' ? 3 : 4; },
@@ -510,7 +575,7 @@
           this.count++;
           G.sfx('word');
           const w = this.word;
-          setTimeout(() => G.say(w), 250);
+          setTimeout(() => G.sayWord(w), 250);
           return 'done';
         }
         return 'ok';
@@ -519,9 +584,14 @@
       G.sfx('bad');
       return 'no';
     },
+    speak() {
+      const w = this.word;
+      // no way to hear it on this device: flash it instead
+      G.sayWord(w, () => { if (spell.word === w && spell.mode !== 'show') spell.reveal = Math.max(spell.reveal, 1.8); });
+    },
     hear() {
-      G.say(this.word);
-      if (!G.canSpeak && this.mode !== 'show') this.reveal = 1.8; // no voice on this device: flash it instead
+      this.speak();
+      if (!G.canHear(this.word) && this.mode !== 'show') this.reveal = 1.8;
     },
     update(dt) { this.since += dt; this.reveal -= dt; this.bounceT -= dt; },
     visible(i) {
@@ -929,7 +999,7 @@
     G.state = 'menu'; G.paused = false;
     cancelAnimationFrame(raf);
     cv.style.display = 'none';
-    try { if (G.canSpeak) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    G.hush();
   };
   G.pause = function () {
     if (G.state !== 'play' || G.paused) return;

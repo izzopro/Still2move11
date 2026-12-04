@@ -61,3 +61,9 @@ Each game is one file in `js/games/` that calls `G.register({ id, title, land, i
 `js/team.js` (`init`, `myState`, `world`, `apply`, `hostEvent`, `event`), so every new game is multiplayer-ready. The engine (`js/engine.js`) provides the camera,
 joystick and button, particles, sounds, coins, the spelling round (`G.spell`) and the reward chest.
 Add the script tag to `index.html`, the file name to `sw.js`, and it appears on the shelf.
+
+## Recorded voice
+
+Spelling words are spoken from `voice/<word>.mp3`; the list is in `js/voice-list.js`.
+Words without a recording (extra words added in the Grown-ups corner) use the device voice.
+To add one: drop `voice/newword.mp3` in, add the word to `js/voice-list.js`, and bump `CACHE` in `sw.js`.
