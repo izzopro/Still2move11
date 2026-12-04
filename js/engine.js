@@ -37,15 +37,15 @@
     '🍩', '🍭', '🚂', '🚁', '🎨', '🐢', '🦉', '🐧', '🌟', '🔥', '🍉', '🎁', '🤖', '👾', '🐳', '🦕',
     '🌮', '🍓', '🎯', '🛹', '🏰', '🌋', '🧁', '🐝'];
   function defaults() {
-    const mk = (avatar, color, words, help) => ({ avatar, color, words, help, coins: 0, stickers: [], stars: {} });
+    const mk = (avatar, color, words) => ({ name: '', avatar, color, words, coins: 0, stickers: [], stars: {} });
     return {
       sound: true,
       current: 0,
       extra: '',
       profiles: [
-        mk('🦊', '#ff7a3d', 'short', 'show'),
-        mk('🦄', '#b36bff', 'all', 'flash'),
-        mk('🐲', '#2fbf71', 'all', 'listen'),
+        mk('🦊', '#ff7a3d', 'all'),
+        mk('🦄', '#b36bff', 'all'),
+        mk('🐲', '#2fbf71', 'all'),
       ],
     };
   }
@@ -61,6 +61,8 @@
     return mem || defaults();
   }
   G.data = load();
+  // First names live in js/family.js, which stays on this device and the private play link, never in GitHub.
+  (window.FAMILY_NAMES || []).forEach((n, i) => { const p = G.data.profiles[i]; if (p && !p.name) p.name = n; });
   G.save = function () {
     mem = G.data;
     try { localStorage.setItem(KEY, JSON.stringify(G.data)); } catch (e) { /* ignore */ }
@@ -469,9 +471,13 @@
   const CONFUSE = { b: 'dpq', d: 'bpq', p: 'bqd', q: 'pgd', m: 'nw', n: 'mu', u: 'nv', v: 'uw', w: 'vm', i: 'lj', l: 'it', t: 'lf',
     f: 't', a: 'eo', e: 'ai', o: 'ae', c: 'ks', k: 'c', s: 'cz', z: 's', g: 'qj', j: 'gi', h: 'n', r: 'n', x: 'k', y: 'v' };
   const spell = (G.spell = {
-    word: '', idx: 0, total: 3, count: 0, miss: 0, totalMiss: 0, since: 0, reveal: 0, bounce: -1, bounceT: 0, bag: [],
-    start(total) {
-      this.total = total || 3; this.count = 0; this.totalMiss = 0; this.first = true;
+    word: '', idx: 0, total: 6, count: 0, miss: 0, totalMiss: 0, since: 0, reveal: 0, bounce: -1, bounceT: 0, bag: [],
+    mode: 'show', plan: [],
+    /* Each round: 2-3 words you can see, then 2-3 that flash and hide, then 1-2 you only hear. */
+    start() {
+      const mixes = [[3, 2, 1], [2, 3, 1], [2, 2, 2]], m = G.pick(mixes);
+      this.plan = [].concat(Array(m[0]).fill('show'), Array(m[1]).fill('flash'), Array(m[2]).fill('listen'));
+      this.total = this.plan.length; this.count = 0; this.totalMiss = 0; this.first = true;
       this.bag = G.shuffle(G.wordsFor(G.prof).slice());
       this.nextWord();
     },
@@ -479,15 +485,21 @@
       if (!this.bag.length) this.bag = G.shuffle(G.wordsFor(G.prof).slice());
       this.word = this.bag.pop();
       this.idx = 0; this.miss = 0; this.since = 0; this.bounce = -1;
-      this.reveal = G.prof.help === 'flash' ? 3.2 : G.prof.help === 'listen' && !G.canSpeak ? 2.2 : 0;
-      const w = this.word, wait = this.first ? 1700 : 350; // let the game's name finish first
+      const prev = this.mode;
+      this.mode = this.plan[Math.min(this.count, this.plan.length - 1)] || 'show';
+      this.reveal = this.mode === 'flash' ? 3.2 : this.mode === 'listen' && !G.canSpeak ? 2.2 : 0;
+      if (!this.first && this.mode !== prev) {
+        G.toast(this.mode === 'flash' ? '⚡ Memory time! ⚡' : '👂 Listen only! 👂', '#ffd23f');
+      }
+      const w = this.word, wait = this.first ? 1700 : this.mode !== prev ? 900 : 350; // let the game's name finish first
       this.first = false;
       setTimeout(() => { if (spell.word === w && G.state === 'play') G.say(w); }, wait);
     },
     get need() { return this.word[this.idx]; },
+    get decoys() { return this.mode === 'show' ? 3 : 4; },
     get active() { return this.idx < this.word.length; },
     get allDone() { return this.count >= this.total; },
-    get hint() { return this.active && (G.prof.help === 'show' || this.miss >= 2 || this.since > 15); },
+    get hint() { return this.active && (this.miss >= 2 || this.since > 15); },
     hit(letter) {
       if (!this.active) return 'no';
       if (letter === this.need) {
@@ -509,13 +521,11 @@
     },
     hear() {
       G.say(this.word);
-      if (G.prof.help !== 'listen' || !G.canSpeak) this.reveal = 1.8;
+      if (!G.canSpeak && this.mode !== 'show') this.reveal = 1.8; // no voice on this device: flash it instead
     },
     update(dt) { this.since += dt; this.reveal -= dt; this.bounceT -= dt; },
     visible(i) {
-      if (i < this.idx) return true;
-      if (G.prof.help === 'show' || this.reveal > 0) return true;
-      return i === this.idx && this.miss >= 3;
+      return i < this.idx || this.mode === 'show' || this.reveal > 0;
     },
     /* n letters to put in the world: the one needed plus look-alike decoys */
     choices(n) {
@@ -709,10 +719,15 @@
           c.fillText(spell.word[i], x + sz / 2, y + sz / 2 + 1);
         }
       }
-      // round progress pips
+      // what kind of word this is: see it, remember it, or hear it
+      const MODE_ICON = { show: '👀', flash: '⚡', listen: '👂' };
+      G.emoji(c, MODE_ICON[spell.mode] || '👀', px - sz * 0.6, py + ph / 2, sz * 0.62);
+      // round progress pips, tinted by what kind of word is coming
+      const TINT = { show: 'rgba(255,255,255,.45)', flash: 'rgba(253,224,71,.55)', listen: 'rgba(125,211,252,.7)' };
       for (let i = 0; i < spell.total; i++) {
-        c.fillStyle = i < spell.count ? '#ffd23f' : 'rgba(255,255,255,.4)';
-        c.beginPath(); c.arc(px + pw + 12 + i * 13, py + ph / 2, 4.5, 0, TAU); c.fill();
+        const cur = i === spell.count;
+        c.fillStyle = i < spell.count ? '#ffd23f' : TINT[spell.plan[i]] || TINT.show;
+        c.beginPath(); c.arc(px + pw + 12 + i * 13, py + ph / 2, cur ? 6 : 4.5, 0, TAU); c.fill();
       }
     }
     if (toast.t > 0) {
@@ -774,7 +789,7 @@
     start() {
       this.t = 0; this.taps = 0; this.opened = false; this.openA = 0; this.shake = 0; this.btn = false;
       const m = spell.totalMiss;
-      this.stars = m <= 2 ? 3 : m <= 6 ? 2 : 1;
+      this.stars = m <= 3 ? 3 : m <= 9 ? 2 : 1;
       this.gain = G.round.coins + this.stars * 5;
       const p = G.prof;
       const left = G.STICKERS.filter((s) => p.stickers.indexOf(s) < 0);

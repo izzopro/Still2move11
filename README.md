@@ -16,7 +16,12 @@ Play in landscape on a phone or tablet. "Add to Home Screen" makes it full-scree
 | Crash Dash Racers | Drive, boost, smash crates and bump rivals (parts fly off) | Drive through the right letter gate |
 | Treasure Dig Island | Dig for buried gold with your shovel | Dig at the signpost with the next letter |
 
-Every finished word drops a treasure chest. Three words finish a round and open the big reward chest (coins and a sticker).
+Every round is 6 words that get harder: first 2 or 3 the kids can see (👀), then 2 or 3 that flash and hide (⚡),
+then 1 or 2 they only hear (👂). Silly String and Treasure Dig drop a treasure chest after every word, and the end of
+the round opens the big reward chest (coins and a sticker).
+
+Stuck? Tap the word to hear it again. After 2 wrong tries, or 15 seconds, the right letter glows and an arrow points to it.
+A wrong letter just wobbles; nothing is lost.
 
 ## Controls (the same in every game)
 
@@ -27,12 +32,12 @@ Every finished word drops a treasure chest. Three words finish a round and open 
 
 ## Grown-ups corner
 
-On the "Who is playing?" screen, press and hold the gear for 1.5 seconds. Per child you can set:
+On the "Who is playing?" screen, press and hold the gear for 1.5 seconds. Per child you can set a name and
+which words they get (3 letters, 4 letters, 5+ letters, or all). You can also add this week's extra words.
+The built-in list lives in `js/words.js`.
 
-- **Words**: 3 letters, 4 letters, 5+ letters, or all.
-- **Help**: show the word, flash it then hide it, or listen only.
-
-You can also add this week's extra words. The built-in list lives in `js/words.js`.
+Names are kept out of this repository: they are typed in the Grown-ups corner and saved on the device. An optional
+`js/family.js` (ignored by git) can preset them: `window.FAMILY_NAMES = ['Name 1', 'Name 2', 'Name 3'];`
 
 ## Adding a game
 

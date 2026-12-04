@@ -46,8 +46,7 @@
     }
     function setSigns() {
       signs.length = 0;
-      const help = G.prof.help;
-      const letters = G.spell.choices(help === 'show' ? 3 : help === 'flash' ? 4 : 5);
+      const letters = G.spell.choices(G.spell.decoys);
       letters.forEach((ch) => {
         let x, y, ok, tries = 0;
         do {

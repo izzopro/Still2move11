@@ -37,9 +37,10 @@ h2 { font-size: clamp(18px, 5.5vh, 36px); margin: 0 0 0 1.5vw; }
   box-shadow: 0 1.4vh 0 rgba(0, 0, 0, .3), inset 0 -1.2vh 0 rgba(0, 0, 0, .14), inset 0 1vh 0 rgba(255, 255, 255, .25);
   display: flex; align-items: center; justify-content: center;
 }
-.pbtn .lvl {
-  position: absolute; left: 0; right: 0; bottom: 6%; font-size: min(3vw, 5.4vh); letter-spacing: .1em;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+.pbtn { padding-bottom: 14%; }
+.pbtn .nm {
+  position: absolute; left: 4%; right: 4%; bottom: 5%; font-size: min(3.6vw, 6.6vh); font-weight: 900; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
 }
 .hold {
   position: absolute; right: calc(env(safe-area-inset-right) + 14px); top: calc(env(safe-area-inset-top) + 10px);
@@ -129,8 +130,12 @@ h2 { font-size: clamp(18px, 5.5vh, 36px); margin: 0 0 0 1.5vw; }
 .parent .opt b { font-weight: 600; opacity: .85; margin-right: 2px; }
 .parent .seg { background: rgba(255, 255, 255, .14); border-radius: 10px; padding: 8px 12px; min-height: 38px; }
 .parent .seg.on { background: #ffd23f; color: #1b1147; font-weight: 700; }
+.parent input[type=text] {
+  width: 9.5em; height: 40px; border-radius: 10px; border: 0; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 700;
+  -webkit-user-select: text; user-select: text; touch-action: auto;
+}
 .parent textarea {
-  width: 100%; min-height: 70px; border-radius: 12px; border: 0; padding: 10px; font: inherit;
+  width: 100%; min-height: 70px; border-radius: 12px; border: 0; padding: 10px; font: inherit; font-size: 16px;
   -webkit-user-select: text; user-select: text; touch-action: auto;
 }
 .parent p { margin: 12px 0 6px; opacity: .9; }

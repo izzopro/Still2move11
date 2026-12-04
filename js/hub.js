@@ -33,17 +33,15 @@
   }
 
   /* ---------- who is playing ---------- */
-  function levelDots(p) {
-    const n = p.help === 'show' ? 1 : p.help === 'flash' ? 2 : 3;
-    return '★'.repeat(n);
-  }
   function buildProfiles() {
     const box = $('profiles'); box.innerHTML = '';
     G.data.profiles.forEach((p, i) => {
-      const b = el('button', 'pbtn', p.avatar + '<span class="lvl">' + levelDots(p) + '</span>');
+      const b = el('button', 'pbtn', p.avatar);
+      const nm = el('span', 'nm'); nm.textContent = p.name || 'Player ' + (i + 1);
+      b.appendChild(nm);
       b.style.background = p.color;
-      b.setAttribute('aria-label', 'Player ' + (i + 1));
-      b.onclick = () => { click(); G.data.current = i; G.save(); goFull(); buildMenu(); show('menu'); };
+      b.setAttribute('aria-label', p.name || 'Player ' + (i + 1));
+      b.onclick = () => { click(); if (p.name) G.say(p.name); G.data.current = i; G.save(); goFull(); buildMenu(); show('menu'); };
       box.appendChild(b);
     });
   }
@@ -130,12 +128,16 @@
   }
   function buildParent() {
     const box = $('parent-body'); box.innerHTML = '';
-    box.appendChild(el('p', '', 'Set each child’s word list and how much help they get. Everything saves on this device only.'));
-    G.data.profiles.forEach((p) => {
+    box.appendChild(el('p', '', 'Names and settings save on this device only. Every round mixes it up: first words they can see 👀, then words that flash and hide ⚡, then words they only hear 👂.'));
+    G.data.profiles.forEach((p, i) => {
       const row = el('div', 'kid');
       row.appendChild(el('div', 'face', p.avatar));
+      const name = el('input');
+      name.type = 'text'; name.maxLength = 14; name.value = p.name || ''; name.placeholder = 'Name';
+      name.setAttribute('aria-label', 'Name for player ' + (i + 1));
+      name.oninput = () => { p.name = name.value.trim(); G.save(); };
+      row.appendChild(name);
       row.appendChild(seg('Words', [['short', '3 letters'], ['medium', '4 letters'], ['long', '5+ letters'], ['all', 'All']], p.words, (v) => { p.words = v; }));
-      row.appendChild(seg('Help', [['show', 'Show the word'], ['flash', 'Flash, then hide'], ['listen', 'Listen only']], p.help, (v) => { p.help = v; }));
       box.appendChild(row);
     });
     box.appendChild(el('p', '', 'Extra spelling words for this week (separate with spaces or commas). ' + window.WORDS.length + ' words are built in.'));

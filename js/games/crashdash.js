@@ -126,8 +126,7 @@
   }
 
   function create() {
-    const help = G.prof.help;
-    const TOP = help === 'show' ? 340 : help === 'flash' ? 385 : 425;
+    const TOP = 385;
     const car = mkCar(G.prof.color);
     const start = at(0, 0);
     car.x = start.x; car.y = start.y; car.a = start.ang;
