@@ -4,7 +4,7 @@
   'use strict';
   const G = window.G;
   const VERSION = '1'; // bump when the messages change, so two different app versions never mix
-  const LIVE_SERVER = ''; // wss:// address of the deployed Cloudflare Worker
+  const LIVE_SERVER = 'wss://speller-rooms.izzopro.workers.dev'; // our own room server (server/worker.js)
   const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   const SERVER = local ? 'ws://' + location.hostname + ':8799' : LIVE_SERVER;
 
