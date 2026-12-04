@@ -69,7 +69,8 @@
 
   const net = (G.net = {
     up: false,
-    get ready() { return !!SERVER && typeof WebSocket !== 'undefined'; },
+    /* only the real web address (or a test on this computer) may use the room server */
+    get ready() { return !!SERVER && (local || location.hostname === 'izzopro.github.io') && typeof WebSocket !== 'undefined'; },
     /* on: { up(welcome), msg(m), down(), trouble(), error(why) } */
     join(code, role, on) {
       net.leave();

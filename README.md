@@ -30,6 +30,21 @@ A wrong letter just wobbles; nothing is lost.
 - Tap the word at the top to hear it again. Pause is top-left.
 - Keyboard for testing: arrow keys or WASD, space bar, Esc.
 
+## Play Together (up to 3 devices)
+
+On one iPad open the game shelf, tap **Play Together**, then **Play Together** again: it shows a 3-picture code.
+On the others tap **Play Together**, then **Join**, and tap the same pictures. The first iPad picks the game.
+A phone can be the third player. Everyone needs the internet.
+
+- Crash Dash is a friendly race. Silly String and Treasure Dig are team games: each child gets their own word and
+  only sees their own letters, while the robots, crabs and treasure chests are shared.
+- If an iPad goes to sleep or the Wi-Fi blinks, it reconnects by itself. If the first iPad pauses, everyone waits.
+- No names are sent between devices, only each child's animal and colour.
+
+The "room server" that passes messages between devices is a small Cloudflare Worker in `server/`
+(`npx wrangler deploy` from that folder). Its address goes in `LIVE_SERVER` in `js/net.js`.
+For testing on a computer: `npm run dev` in `server/`, and serve the main folder on `localhost`.
+
 ## Grown-ups corner
 
 On the "Who is playing?" screen, press and hold the gear for 1.5 seconds. Per child you can set a name and
@@ -42,6 +57,7 @@ Names are kept out of this repository: they are typed in the Grown-ups corner an
 ## Adding a game
 
 Each game is one file in `js/games/` that calls `G.register({ id, title, land, icon, colors, bg, controls, create })`.
-`create()` returns `{ update(dt), draw(ctx), drawScreen(ctx) }`. The engine (`js/engine.js`) provides the camera,
+`create(init)` returns `{ update(dt), draw(ctx), drawScreen(ctx) }` plus the Play Together pieces listed at the top of
+`js/team.js` (`init`, `myState`, `world`, `apply`, `hostEvent`, `event`), so every new game is multiplayer-ready. The engine (`js/engine.js`) provides the camera,
 joystick and button, particles, sounds, coins, the spelling round (`G.spell`) and the reward chest.
 Add the script tag to `index.html`, the file name to `sw.js`, and it appears on the shelf.

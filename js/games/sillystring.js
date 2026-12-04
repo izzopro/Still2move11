@@ -7,12 +7,17 @@
   const BALLOON = ['#ff5fa2', '#38bdf8', '#fbbf24', '#a78bfa', '#34d399', '#fb7185'];
   const FULL = 9; // sprays needed to wrap a robot
 
-  function create() {
-    const p = { x: W / 2, y: H / 2, fa: 0, aimA: 0, dizzy: 0, inv: 0, walk: 0, moving: false, spraying: false };
-    const robots = [], balloons = [], blobs = [], decor = [];
-    let sprayT = 0, colorI = 0, chest = null, phase = 'play', phaseT = 0, respawnT = 0;
+  const r1 = (v) => Math.round(v * 10) / 10;
 
-    for (let i = 0; i < 70; i++) decor.push({ x: G.rand(40, W - 40), y: G.rand(40, H - 40), c: G.pick(NEON), r: G.rand(5, 9), k: G.randi(0, 1) });
+  function create(init) {
+    const p = { x: W / 2 + ([0, -110, 110][G.team.seat] || 0), y: H / 2, fa: 0, aimA: 0, dizzy: 0, inv: 0, walk: 0, moving: false, spraying: false };
+    const robots = [], balloons = [], blobs = [], decor = [], chests = [];
+    const pals = {}, goo = {}; // friends on screen; my sprays waiting to be told to the host
+    let sprayT = 0, colorI = 0, phase = 'play', phaseT = 0, respawnT = 0, nextId = 1, gooT = 0, helper = false;
+
+    if (init) init.decor.forEach((d) => decor.push({ x: d[0], y: d[1], c: NEON[d[2]], r: d[3], k: d[4] }));
+    else for (let i = 0; i < 70; i++) decor.push({ x: G.rand(40, W - 40), y: G.rand(40, H - 40), c: G.pick(NEON), r: G.rand(5, 9), k: G.randi(0, 1) });
+    const players = () => [p].concat(G.team.friends().map((f) => f.s));
 
     function spawnRobot() {
       let x, y, tries = 0;
@@ -20,11 +25,14 @@
         const side = G.randi(0, 3);
         x = side === 0 ? 60 : side === 1 ? W - 60 : G.rand(60, W - 60);
         y = side === 2 ? 60 : side === 3 ? H - 60 : G.rand(60, H - 60);
-      } while (G.dist(x, y, p.x, p.y) < 520 && ++tries < 20);
-      robots.push({ x, y, goo: 0, sq: [], wob: G.rand(0, TAU), sp: G.rand(55, 85), cool: 0 });
+      } while (players().some((q) => G.dist(x, y, q.x, q.y) < 520) && ++tries < 20);
+      robots.push(mkRobot(nextId++, x, y));
     }
+    function mkRobot(id, x, y) { return { id, x, y, tx: x, ty: y, goo: 0, sq: [], wob: G.rand(0, TAU), sp: G.rand(55, 85), cool: 0 }; }
+    function squiggle(r, color) { if (r.sq.length < 16) r.sq.push({ a: G.rand(0, TAU), r: G.rand(8, 30), c: color, l: G.rand(0.7, 1.8) }); }
     function setBalloons() {
       balloons.length = 0;
+      if (!G.spell.active) return;
       const letters = G.spell.choices(G.spell.decoys);
       letters.forEach((ch, i) => {
         let x, y, ok, tries = 0;
@@ -36,26 +44,62 @@
         balloons.push({ x, y, ch, bob: G.rand(0, TAU), wob: 0, cool: 0, grow: 0, color: BALLOON[i % BALLOON.length] });
       });
     }
-    function popRobot(r, quiet) {
-      G.fx.confetti(r.x, r.y, 22);
-      G.fx.ring(r.x, r.y, '#fff', 70);
-      if (!quiet) G.fx.text(r.x, r.y - 50, G.pick(['POP!', 'WHEEE!', 'SPLAT!', 'ZAP!']), '#fff', 30);
-      G.coins.spawn(r.x, r.y, quiet ? 1 : 2);
-      G.sfx('pop');
+    function popFx(x, y, quiet) {
+      G.fx.confetti(x, y, 22);
+      G.fx.ring(x, y, '#fff', 70);
+      if (!quiet) G.fx.text(x, y - 50, G.pick(['POP!', 'WHEEE!', 'SPLAT!', 'ZAP!']), '#fff', 30);
+      G.coins.spawn(x, y, quiet ? 1 : 2);
+      if (G.cam.sees(x, y, 100)) G.sfx('pop');
     }
+    /* host: take a robot out and let everyone see it pop */
+    function popRobot(i, quiet) {
+      const r = robots.splice(i, 1)[0];
+      G.team.toAll({ k: 'pop', x: r1(r.x), y: r1(r.y), q: quiet ? 1 : 0 });
+    }
+    function mkChest(id, x, y) { return { id, x, y, open: 0, got: false, t: 0, sent: 0 }; }
     function wordDone() {
       phase = 'chest'; phaseT = 0;
       balloons.length = 0;
-      robots.forEach((r) => popRobot(r, true));
-      robots.length = 0;
       const a = p.fa;
-      chest = { x: G.clamp(p.x + Math.cos(a) * 190, 120, W - 120), y: G.clamp(p.y + Math.sin(a) * 190, 140, H - 120), open: 0, got: false, t: 0 };
-      G.fx.glitter(chest.x, chest.y, 30);
+      G.team.toHost({ k: 'word', x: r1(p.x), y: r1(p.y), cx: r1(G.clamp(p.x + Math.cos(a) * 190, 120, W - 120)), cy: r1(G.clamp(p.y + Math.sin(a) * 190, 140, H - 120)) });
       G.cam.shake = 8;
       G.toast('Treasure!', '#ffd23f');
     }
+    function nextWord() {
+      phase = 'play'; respawnT = 0.5;
+      if (!G.spell.allDone) { G.spell.nextWord(); setBalloons(); return; }
+      if (!helper) { helper = true; G.toast('All done! Help your friends!', '#ffd23f'); G.say('All done! Help your friends!'); }
+    }
+    function openedChest(c) {
+      if (c.got) return;
+      c.got = true; c.t = 0;
+      G.sfx('chest'); G.vibrate(60);
+      G.fx.glitter(c.x, c.y - 20, 36);
+      // everyone shares the treasure, near or far
+      if (G.dist(p.x, p.y, c.x, c.y) < 450) G.coins.spawn(c.x, c.y - 10, 10); else G.addCoins(10);
+    }
+    function movePals(dt) {
+      const here = G.team.friends();
+      for (const k in pals) if (!here.some((f) => f.seat === +k)) delete pals[k];
+      for (const f of here) {
+        const q = f.s;
+        const m = pals[f.seat] || (pals[f.seat] = { x: q.x, y: q.y, walk: 0, spray: 0 });
+        const ease = Math.min(1, 12 * dt);
+        m.x += (q.x - m.x) * ease; m.y += (q.y - m.y) * ease;
+        Object.assign(m, { avatar: f.avatar, color: f.color, aimA: q.aa, spraying: q.sp, moving: q.w, dizzy: q.dz });
+        if (m.moving) m.walk += dt;
+        if (m.spraying) {
+          m.spray -= dt;
+          while (m.spray <= 0) {
+            m.spray += 0.07;
+            const a = m.aimA + G.rand(-0.1, 0.1);
+            blobs.push({ x: m.x + Math.cos(m.aimA) * 34, y: m.y + Math.sin(m.aimA) * 34 - 4, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: 0, max: G.rand(0.48, 0.58), color: G.pick(NEON), ph: G.rand(0, TAU), ghost: true });
+          }
+        } else m.spray = 0;
+      }
+    }
 
-    for (let i = 0; i < 5; i++) spawnRobot();
+    if (!init) for (let i = 0; i < 5; i++) spawnRobot();
     setBalloons();
     G.cam.x = p.x; G.cam.y = p.y;
 
@@ -72,7 +116,54 @@
     }
 
     return {
-      peek: () => ({ p, balloons, robots, chest }),
+      peek: () => ({ p, balloons, robots, chests, pals }),
+      init: () => ({ decor: decor.map((d) => [Math.round(d.x), Math.round(d.y), NEON.indexOf(d.c), r1(d.r), d.k]) }),
+      myState: () => ({ x: r1(p.x), y: r1(p.y), aa: Math.round(p.aimA * 100) / 100, sp: p.spraying ? 1 : 0, w: p.moving ? 1 : 0, dz: p.dizzy > 0 ? 1 : 0, n: G.spell.count, d: G.spell.allDone }),
+      world: () => ({ r: robots.map((r) => [r.id, r1(r.x), r1(r.y), r.goo, r.cool > 0 ? 1 : 0]), c: chests.map((c) => [c.id, c.x, c.y, c.got ? 1 : 0]) }),
+      apply(w) {
+        const seen = new Set();
+        for (const q of w.r) {
+          seen.add(q[0]);
+          let r = robots.find((o) => o.id === q[0]);
+          if (!r) robots.push((r = mkRobot(q[0], q[1], q[2])));
+          r.tx = q[1]; r.ty = q[2];
+          if (q[3] > r.goo) for (let i = r.sq.length; i < q[3] && i < 16; i++) squiggle(r, G.pick(NEON));
+          r.goo = q[3];
+          if (q[4]) r.cool = Math.max(r.cool, 0.2);
+        }
+        for (let i = robots.length - 1; i >= 0; i--) if (!seen.has(robots[i].id)) robots.splice(i, 1);
+        for (const q of w.c) {
+          let c = chests.find((o) => o.id === q[0]);
+          if (!c) chests.push((c = mkChest(q[0], q[1], q[2])));
+          if (q[3]) openedChest(c);
+        }
+        const ids = new Set(w.c.map((q) => q[0]));
+        for (let i = chests.length - 1; i >= 0; i--) if (!ids.has(chests[i].id) && (!chests[i].got || chests[i].t > 1.7)) chests.splice(i, 1);
+      },
+      canEnd: () => chests.every((c) => (c.got ? c.t > 1.5 : c.t > 25)),
+      hostEvent(e) {
+        if (e.k === 'goo') {
+          for (const h of e.h) { const r = robots.find((o) => o.id === h[0]); if (r) { r.goo += Math.min(20, h[1]); r.x += h[2]; r.y += h[3]; } }
+        } else if (e.k === 'bonk') {
+          const r = robots.find((o) => o.id === e.id); if (r) r.cool = 0.8;
+        } else if (e.k === 'word') {
+          // the word's owner gets a celebration: nearby robots pop (alone: all of them)
+          for (let i = robots.length - 1; i >= 0; i--) if (!G.team.on || G.dist(robots[i].x, robots[i].y, e.x, e.y) < 600) popRobot(i, true);
+          const c = mkChest(nextId++, e.cx, e.cy);
+          chests.push(c);
+          G.team.toAll({ k: 'chest', id: c.id, x: c.x, y: c.y });
+        } else if (e.k === 'open') {
+          const c = chests.find((o) => o.id === e.id);
+          if (c && !c.got) G.team.toAll({ k: 'opened', id: c.id });
+        }
+      },
+      event(e) {
+        if (e.k === 'pop') popFx(e.x, e.y, e.q);
+        else if (e.k === 'chest') {
+          if (!chests.some((o) => o.id === e.id)) chests.push(mkChest(e.id, e.x, e.y));
+          G.fx.glitter(e.x, e.y, 30);
+        } else if (e.k === 'opened') { const c = chests.find((o) => o.id === e.id); if (c) openedChest(c); }
+      },
       update(dt) {
         const inp = G.input;
         p.dizzy -= dt; p.inv -= dt; phaseT += dt;
@@ -97,6 +188,7 @@
           }
           G.sfx('spray');
         } else { sprayT = 0; p.aimA = p.fa; }
+        movePals(dt);
         // string blobs
         for (let i = blobs.length - 1; i >= 0; i--) {
           const b = blobs[i];
@@ -105,15 +197,17 @@
           if (!dead) {
             for (const r of robots) {
               if (G.dist(b.x, b.y, r.x, r.y) < 36) {
-                dead = true; r.goo++;
-                if (r.sq.length < 16) r.sq.push({ a: G.rand(0, TAU), r: G.rand(8, 30), c: b.color, l: G.rand(0.7, 1.8) });
-                r.x += b.vx * 0.006; r.y += b.vy * 0.006;
+                dead = true;
+                if (b.ghost) break; // a friend's string: their device counts it
+                squiggle(r, b.color);
+                if (G.team.isHost) { r.goo++; r.x += b.vx * 0.006; r.y += b.vy * 0.006; }
+                else { const g = goo[r.id] || (goo[r.id] = [0, 0, 0]); g[0]++; g[1] += b.vx * 0.006; g[2] += b.vy * 0.006; }
                 G.sfx('splat');
                 break;
               }
             }
           }
-          if (!dead) {
+          if (!dead && !b.ghost) {
             for (let j = balloons.length - 1; j >= 0; j--) {
               const bl = balloons[j];
               if (bl.grow > 0.6 && G.dist(b.x, b.y, bl.x, bl.y - 30) < 42) {
@@ -138,54 +232,69 @@
             blobs.splice(i, 1);
           }
         }
-        // robots
+        gooT -= dt;
+        if (gooT <= 0) {
+          const h = Object.keys(goo).map((id) => [+id, goo[id][0], r1(goo[id][1]), r1(goo[id][2])]);
+          if (h.length) { G.team.toHost({ k: 'goo', h }); for (const k in goo) delete goo[k]; }
+          gooT = 0.15;
+        }
+        // robots: the host moves them, after whoever is nearest
+        const kids = players();
         for (let i = robots.length - 1; i >= 0; i--) {
           const r = robots[i];
           r.cool -= dt; r.wob += dt * 6;
-          if (r.goo >= FULL) { popRobot(r); robots.splice(i, 1); respawnT = 1.2; continue; }
-          const d = G.dist(r.x, r.y, p.x, p.y) || 1;
-          const s = r.sp * (1 - (r.goo / FULL) * 0.75);
-          if (r.cool <= 0) { r.x += ((p.x - r.x) / d) * s * dt; r.y += ((p.y - r.y) / d) * s * dt; }
-          else { r.x -= ((p.x - r.x) / d) * 160 * dt; r.y -= ((p.y - r.y) / d) * 160 * dt; }
-          for (const o of robots) {
-            if (o === r) continue;
-            const dd = G.dist(r.x, r.y, o.x, o.y);
-            if (dd < 62 && dd > 0) { r.x += ((r.x - o.x) / dd) * 60 * dt; r.y += ((r.y - o.y) / dd) * 60 * dt; }
+          if (G.team.isHost) {
+            if (r.goo >= FULL) { popRobot(i); respawnT = 1.2; continue; }
+            let t = p, d = Infinity;
+            for (const q of kids) { const dd = G.dist(r.x, r.y, q.x, q.y); if (dd < d) { d = dd; t = q; } }
+            d = d || 1;
+            const s = r.sp * (1 - (r.goo / FULL) * 0.75);
+            if (r.cool <= 0) { r.x += ((t.x - r.x) / d) * s * dt; r.y += ((t.y - r.y) / d) * s * dt; }
+            else { r.x -= ((t.x - r.x) / d) * 160 * dt; r.y -= ((t.y - r.y) / d) * 160 * dt; }
+            for (const o of robots) {
+              if (o === r) continue;
+              const dd = G.dist(r.x, r.y, o.x, o.y);
+              if (dd < 62 && dd > 0) { r.x += ((r.x - o.x) / dd) * 60 * dt; r.y += ((r.y - o.y) / dd) * 60 * dt; }
+            }
+            r.x = G.clamp(r.x, 40, W - 40); r.y = G.clamp(r.y, 50, H - 40);
+          } else {
+            const k = Math.min(1, 10 * dt);
+            r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k;
           }
-          r.x = G.clamp(r.x, 40, W - 40); r.y = G.clamp(r.y, 50, H - 40);
-          if (d < 50 && p.inv <= 0 && r.cool <= 0) {
+          if (G.dist(r.x, r.y, p.x, p.y) < 50 && p.inv <= 0 && r.cool <= 0) {
             p.dizzy = 0.7; p.inv = 1.8; r.cool = 0.8;
             G.sfx('bonk'); G.vibrate(40); G.cam.shake = 7;
             G.fx.text(p.x, p.y - 70, 'BONK!', '#fff', 28);
             const drop = Math.min(2, G.round.coins);
             if (drop > 0) { G.round.coins -= drop; G.coins.spawn(p.x, p.y, drop); }
+            if (G.team.isGuest) G.team.toHost({ k: 'bonk', id: r.id });
           }
         }
-        if (phase === 'play') {
-          const want = 4 + G.spell.count;
-          if (robots.length < want) {
+        if (G.team.isHost) {
+          const want = 4 + G.spell.count + 2 * (G.team.count() - 1);
+          if (robots.length < want && (phase === 'play' || G.team.on)) {
             respawnT -= dt;
             if (respawnT <= 0) { spawnRobot(); respawnT = 1.6; }
           }
         }
         // balloons
         for (const b of balloons) { b.bob += dt * 2; b.wob *= Math.exp(-4 * dt); b.cool -= dt; b.grow = Math.min(1, b.grow + dt * 3); }
-        // chest
-        if (chest) {
-          chest.t += dt;
-          if (!chest.got && G.dist(p.x, p.y, chest.x, chest.y) < 78) {
-            chest.got = true; chest.t = 0;
-            G.sfx('chest'); G.vibrate(60);
-            G.coins.spawn(chest.x, chest.y - 10, 10);
-            G.fx.glitter(chest.x, chest.y - 20, 36);
+        // treasure chests: anyone can walk into any of them
+        let ready = false;
+        for (let i = chests.length - 1; i >= 0; i--) {
+          const c = chests[i];
+          c.t += dt; c.sent -= dt;
+          if (!c.got && c.sent <= 0 && G.dist(p.x, p.y, c.x, c.y) < 78) { c.sent = 1; G.team.toHost({ k: 'open', id: c.id }); }
+          if (c.got) {
+            c.open = Math.min(1, c.open + dt * 3.5);
+            if (c.t > 1.7) { ready = true; if (G.team.isHost) chests.splice(i, 1); }
           }
-          if (chest.got) {
-            chest.open = Math.min(1, chest.open + dt * 3.5);
-            if (chest.t > 1.7) {
-              if (G.spell.allDone) { G.finish(); return; }
-              chest = null; phase = 'play'; respawnT = 0.5;
-              G.spell.nextWord(); setBalloons();
-            }
+        }
+        if (phase === 'chest') {
+          if (G.team.on) { if (phaseT > 2.5) nextWord(); }
+          else if (ready) {
+            if (G.spell.allDone) { G.finish(); return; }
+            nextWord();
           }
         }
         G.coins.update(dt, p.x, p.y);
@@ -212,7 +321,7 @@
           c.beginPath(); c.arc(d.x, d.y, d.r * 0.6, 0, TAU); c.fill();
         }
         G.coins.draw(c);
-        if (chest) {
+        for (const chest of chests) {
           if (!chest.got) { c.strokeStyle = 'rgba(255,210,63,' + (0.5 + Math.sin(G.time * 6) * 0.3) + ')'; c.lineWidth = 6; c.beginPath(); c.arc(chest.x, chest.y, 70 + Math.sin(G.time * 6) * 6, 0, TAU); c.stroke(); }
           G.drawChest(c, chest.x, chest.y, 62 * Math.min(1, chest.t * 4 + (chest.got ? 1 : 0)), chest.open);
         }
@@ -247,26 +356,33 @@
           c.strokeStyle = b.color;
           c.beginPath(); c.moveTo(b.x - b.vx * 0.035 - nx * wv, b.y - b.vy * 0.035 - ny * wv); c.lineTo(b.x + nx * wv, b.y + ny * wv); c.stroke();
         }
-        // the kid and their spray can
+        // friends, then the kid on this device, each with a spray can
+        for (const k in pals) { const m = pals[k]; G.team.ring(c, m.x, m.y + 26, m.color, 32); G.drawKid(c, m.x, m.y, m, m); sprayCan(c, m, m.color); }
         if (p.inv > 0 && p.dizzy <= 0 && Math.floor(G.time * 14) % 2) c.globalAlpha = 0.5;
-        G.drawKid(c, p.x, p.y, G.prof, p);
+        G.drawKid(c, p.x, p.y, G.team.me(), p);
         c.globalAlpha = 1;
-        c.save(); c.translate(p.x, p.y + 4); c.rotate(p.aimA);
-        c.fillStyle = '#e5e7eb'; c.strokeStyle = '#6b7280'; c.lineWidth = 2;
-        G.rr(c, 16, -7, 22, 14, 4); c.fill(); c.stroke();
-        c.fillStyle = NEON[colorI % NEON.length]; c.fillRect(20, -7, 10, 14);
-        c.fillStyle = '#ef4444'; c.fillRect(38, -4, 5, 8);
-        c.restore();
+        sprayCan(c, p, NEON[colorI % NEON.length]);
       },
 
       drawScreen(c) {
-        if (chest && !chest.got) G.hintArrow(c, chest.x, chest.y, '★');
-        else if (phase === 'play' && G.spell.hint) {
+        G.team.arrows(c, Object.keys(pals).map((k) => pals[k]));
+        const chest = chests.find((o) => !o.got);
+        if (chest) G.hintArrow(c, chest.x, chest.y, '★');
+        if (!chest && phase === 'play' && G.spell.active && G.spell.hint) {
           const b = balloons.find((o) => o.ch === G.spell.need);
           if (b) G.hintArrow(c, b.x, b.y - 30, b.ch);
         }
       },
     };
+  }
+
+  function sprayCan(c, who, band) {
+    c.save(); c.translate(who.x, who.y + 4); c.rotate(who.aimA);
+    c.fillStyle = '#e5e7eb'; c.strokeStyle = '#6b7280'; c.lineWidth = 2;
+    G.rr(c, 16, -7, 22, 14, 4); c.fill(); c.stroke();
+    c.fillStyle = band; c.fillRect(20, -7, 10, 14);
+    c.fillStyle = '#ef4444'; c.fillRect(38, -4, 5, 8);
+    c.restore();
   }
 
   G.register({

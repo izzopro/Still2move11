@@ -27,16 +27,28 @@
     c.closePath();
   }
 
-  function create() {
-    const p = { x: CX, y: CY + 40, fa: 0, walk: 0, moving: false, swing: 0 };
-    const solids = [], decor = [], crabs = [], signs = [], holes = [], hidden = [], waves = [];
-    let chest = null, phase = 'play', glintT = 0, target = null;
+  const r1 = (v) => Math.round(v * 10) / 10;
 
-    for (let i = 0; i < 9; i++) { const q = randSpot(0.9); if (G.dist(q.x, q.y, p.x, p.y) > 160) solids.push({ x: q.x, y: q.y, kind: 'palm', r: 20, sway: G.rand(0, TAU) }); }
-    for (let i = 0; i < 6; i++) { const q = randSpot(0.9); if (G.dist(q.x, q.y, p.x, p.y) > 160) solids.push({ x: q.x, y: q.y, kind: 'rock', r: G.rand(26, 38) }); }
-    for (let i = 0; i < 26; i++) { const q = randSpot(0.95); decor.push({ x: q.x, y: q.y, ch: G.pick(['🐚', '⭐', '🌺', '🐚']), s: G.rand(16, 24), rot: G.rand(-0.5, 0.5) }); }
-    for (let i = 0; i < 130; i++) { const q = randSpot(0.97); decor.push({ x: q.x, y: q.y, dot: G.rand(2, 4) }); }
-    for (let i = 0; i < 5; i++) { const q = randSpot(0.8); crabs.push({ x: q.x, y: q.y, hx: q.x, t: G.rand(0, TAU), run: 0, rx: 0, ry: 0, z: 0 }); }
+  function create(init) {
+    const p = { x: CX + ([0, -90, 90][G.team.seat] || 0), y: CY + 40, fa: 0, walk: 0, moving: false, swing: 0 };
+    const solids = [], decor = [], crabs = [], signs = [], holes = [], hidden = [], waves = [], chests = [];
+    const pals = {}; // friends on screen
+    let phase = 'play', phaseT = 0, glintT = 0, target = null, nextId = 1, helper = false;
+    const mkCrab = (id, x, y, run, rx, ry) => ({ id, x, y, tx: x, ty: y, hx: x, t: G.rand(0, TAU), run: run || 0, rx: rx || 0, ry: ry || 0, z: 0 });
+    const mkChest = (id, x, y) => ({ id, x, y, rise: 0, taps: 0, open: 0, got: false, t: 0, shake: 0 });
+    const clearStart = (q) => Math.abs(q.y - (CY + 40)) > 160 || Math.abs(q.x - CX) > 250; // nobody starts inside a tree
+
+    if (init) { // build the same island as the host
+      init.solids.forEach((s) => solids.push({ x: s[0], y: s[1], kind: s[2], r: s[3], sway: s[4] }));
+      init.decor.forEach((d) => decor.push(d));
+      init.holes.forEach((h) => holes.push({ x: h[0], y: h[1], r: h[2] }));
+    } else {
+      for (let i = 0; i < 9; i++) { const q = randSpot(0.9); if (clearStart(q)) solids.push({ x: q.x, y: q.y, kind: 'palm', r: 20, sway: G.rand(0, TAU) }); }
+      for (let i = 0; i < 6; i++) { const q = randSpot(0.9); if (clearStart(q)) solids.push({ x: q.x, y: q.y, kind: 'rock', r: G.rand(26, 38) }); }
+      for (let i = 0; i < 26; i++) { const q = randSpot(0.95); decor.push({ x: q.x, y: q.y, ch: G.pick(['🐚', '⭐', '🌺', '🐚']), s: G.rand(16, 24), rot: G.rand(-0.5, 0.5) }); }
+      for (let i = 0; i < 130; i++) { const q = randSpot(0.97); decor.push({ x: q.x, y: q.y, dot: G.rand(2, 4) }); }
+      for (let i = 0; i < 5; i++) { const q = randSpot(0.8); crabs.push(mkCrab(nextId++, q.x, q.y)); }
+    }
     for (let i = 0; i < 40; i++) waves.push({ x: G.rand(-300, W + 300), y: G.rand(-300, H + 300), ph: G.rand(0, TAU) });
 
     const clearOf = (x, y, d) => solids.every((s) => G.dist(x, y, s.x, s.y) > s.r + d);
@@ -44,8 +56,11 @@
       const q = randSpot(0.88);
       hidden.push({ x: q.x, y: q.y, kind: Math.random() < 0.3 ? 'gem' : 'coins' });
     }
+    function addHole(x, y, r) { holes.push({ x, y, r }); if (holes.length > 45) holes.shift(); }
+    function myHole(x, y, r) { addHole(x, y, r); G.team.toHost({ k: 'hole', x: r1(x), y: r1(y), r }); }
     function setSigns() {
       signs.length = 0;
+      if (!G.spell.active) return;
       const letters = G.spell.choices(G.spell.decoys);
       letters.forEach((ch) => {
         let x, y, ok, tries = 0;
@@ -59,32 +74,54 @@
       });
     }
     function wordDone() {
-      phase = 'chest';
+      phase = 'chest'; phaseT = 0;
       signs.length = 0;
       let q, tries = 0;
       do { q = { x: p.x + G.rand(-320, 320), y: p.y + G.rand(-240, 240) }; }
       while ((edge(q.x, q.y) > 0.8 || G.dist(q.x, q.y, p.x, p.y) < 150 || !clearOf(q.x, q.y, 80)) && ++tries < 100);
       if (tries >= 100) q = { x: CX, y: CY };
-      chest = { x: q.x, y: q.y, rise: 0, taps: 0, open: 0, got: false, t: 0, shake: 0 };
+      G.team.toHost({ k: 'word', x: r1(q.x), y: r1(q.y) });
       G.cam.shake = 12; G.vibrate(60);
-      G.fx.burst(q.x, q.y, 30, { colors: ['#f6d98a', '#e0b860', '#fff4c2'], s0: 80, s1: 360, z0: 4, z1: 9, l0: 0.5, l1: 1 });
       G.toast('Treasure chest!', '#ffd23f');
     }
+    function nextWord() {
+      phase = 'play';
+      if (!G.spell.allDone) { G.spell.nextWord(); setSigns(); return; }
+      if (!helper) { helper = true; G.toast('All done! Help your friends!', '#ffd23f'); G.say('All done! Help your friends!'); }
+    }
+    function openedChest(c) {
+      if (c.got) return;
+      c.got = true; c.t = 0; c.taps = 3;
+      G.sfx('chest'); G.vibrate(80);
+      G.fx.glitter(c.x, c.y - 20, 40);
+      for (let i = 0; i < 3; i++) G.fx.add({ type: 'emoji', ch: '💎', x: c.x, y: c.y - 20, vx: G.rand(-160, 160), vy: G.rand(-420, -220), grav: 700, drag: 0.5, max: 1.2, size: 26, rot: 0, vr: G.rand(-3, 3) });
+      // everyone shares the treasure, near or far
+      if (G.dist(p.x, p.y, c.x, c.y) < 450) { G.coins.spawn(c.x, c.y - 10, 12); G.addCoins(5); } else G.addCoins(17);
+    }
+    function movePals(dt) {
+      const here = G.team.friends();
+      for (const k in pals) if (!here.some((f) => f.seat === +k)) delete pals[k];
+      for (const f of here) {
+        const q = f.s;
+        const m = pals[f.seat] || (pals[f.seat] = { x: q.x, y: q.y, fa: 0, walk: 0, swing: 0, seen: 0 });
+        const ease = Math.min(1, 12 * dt);
+        m.x += (q.x - m.x) * ease; m.y += (q.y - m.y) * ease;
+        Object.assign(m, { avatar: f.avatar, color: f.color, fa: q.fa, moving: q.w });
+        if (m.moving) m.walk += dt;
+        m.swing -= dt;
+        if (q.sw !== m.seen) { m.seen = q.sw; m.swing = 0.28; } // their shovel swings each time they dig
+      }
+    }
+    let swings = 0;
     function dig() {
-      p.swing = 0.28;
+      p.swing = 0.28; swings++;
       G.sfx('dig');
-      if (chest && !chest.got && G.dist(p.x, p.y, chest.x, chest.y) < 105) {
-        chest.taps++; chest.shake = 0.25;
+      const chest = chests.find((c) => !c.got && G.dist(p.x, p.y, c.x, c.y) < 105);
+      if (chest) { // any kid's shovel counts: three digs between you opens it
         G.sfx('thunk');
         G.fx.burst(chest.x, chest.y, 8, { type: 'star', colors: G.GLITTER, s0: 80, s1: 260 });
-        if (chest.taps >= 3) {
-          chest.got = true; chest.t = 0;
-          G.sfx('chest'); G.vibrate(80);
-          G.coins.spawn(chest.x, chest.y - 10, 12);
-          G.fx.glitter(chest.x, chest.y - 20, 40);
-          for (let i = 0; i < 3; i++) G.fx.add({ type: 'emoji', ch: '💎', x: chest.x, y: chest.y - 20, vx: G.rand(-160, 160), vy: G.rand(-420, -220), grav: 700, drag: 0.5, max: 1.2, size: 26, rot: 0, vr: G.rand(-3, 3) });
-          G.addCoins(5);
-        }
+        chest.shake = 0.25;
+        G.team.toHost({ k: 'tap', id: chest.id });
         return;
       }
       const dx = target ? target.x : p.x + Math.cos(p.fa) * 46, dy = target ? target.y + 14 : p.y + 22 + Math.sin(p.fa) * 30;
@@ -96,13 +133,12 @@
         const res = G.spell.hit(s.ch);
         if (res === 'no') {
           s.wrong = true; s.wob = 1;
-          holes.push({ x: s.x, y: s.y + 14, r: 26 });
+          myHole(s.x, s.y + 14, 26);
           G.fx.add({ type: 'emoji', ch: G.pick(JUNK), x: s.x, y: s.y, vx: G.rand(-60, 60), vy: -380, grav: 700, drag: 0.5, max: 1.3, size: 40, rot: 0, vr: G.rand(-5, 5) });
           G.fx.text(s.x, s.y - 100, 'oops!', '#fff', 24);
-          crabs.push({ x: s.x, y: s.y + 14, hx: s.x, t: 0, run: 1.6, rx: G.rand(-1, 1), ry: G.rand(0.3, 1), z: 0 });
-          if (crabs.length > 9) crabs.shift();
+          G.team.toHost({ k: 'crab', x: r1(s.x), y: r1(s.y + 14) });
         } else {
-          holes.push({ x: s.x, y: s.y + 14, r: 26 });
+          myHole(s.x, s.y + 14, 26);
           G.fx.glitter(s.x, s.y, 30); G.fx.ring(s.x, s.y, '#ffd23f', 90);
           G.fx.text(s.x, s.y - 60, s.ch, '#ffd23f', 60);
           G.coins.spawn(s.x, s.y, 2);
@@ -112,33 +148,95 @@
       }
       // free digging: maybe buried treasure is here
       const hx = p.x + Math.cos(p.fa) * 40, hy = p.y + 24 + Math.sin(p.fa) * 26;
-      if (edge(hx, hy) < 0.95) holes.push({ x: hx, y: hy, r: 20 });
-      if (holes.length > 45) holes.shift();
-      for (let i = hidden.length - 1; i >= 0; i--) {
-        const t = hidden[i];
-        if (G.dist(hx, hy, t.x, t.y) < 80) {
-          hidden.splice(i, 1);
-          G.sfx('chest');
-          G.fx.glitter(hx, hy, 26);
-          if (t.kind === 'gem') {
-            G.fx.add({ type: 'emoji', ch: '💎', x: hx, y: hy, vx: 0, vy: -300, grav: 500, drag: 0.5, max: 1.2, size: 44, rot: 0, vr: 2 });
-            G.addCoins(5); G.fx.text(hx, hy - 70, '+5', '#7dd3fc', 34);
-          } else G.coins.spawn(hx, hy, 5);
-          setTimeout(addHidden, 4000);
-          return;
-        }
-      }
+      if (edge(hx, hy) < 0.95) myHole(hx, hy, 20);
+      G.team.toHost({ k: 'dig', x: r1(hx), y: r1(hy) });
+    }
+    function found(e) {
+      const mine = e.by === G.team.seat, near = mine || G.dist(p.x, p.y, e.x, e.y) < 450;
+      if (near) G.sfx('chest');
+      G.fx.glitter(e.x, e.y, 26);
+      if (e.t === 'gem') {
+        G.fx.add({ type: 'emoji', ch: '💎', x: e.x, y: e.y, vx: 0, vy: -300, grav: 500, drag: 0.5, max: 1.2, size: 44, rot: 0, vr: 2 });
+        G.addCoins(5); G.fx.text(e.x, e.y - 70, '+5', '#7dd3fc', 34);
+      } else if (near) G.coins.spawn(e.x, e.y, 5);
+      else G.addCoins(5);
     }
 
-    for (let i = 0; i < 8; i++) addHidden();
+    if (!init) for (let i = 0; i < 8; i++) addHidden();
     setSigns();
     G.cam.x = p.x; G.cam.y = p.y;
 
     return {
-      peek: () => ({ p, signs, chest }),
+      peek: () => ({ p, signs, chests, crabs, hidden, holes, pals }),
+      init: () => ({
+        solids: solids.map((s) => [r1(s.x), r1(s.y), s.kind, r1(s.r), r1(s.sway || 0)]),
+        decor: decor.map((d) => (d.dot ? { x: Math.round(d.x), y: Math.round(d.y), dot: r1(d.dot) } : { x: Math.round(d.x), y: Math.round(d.y), ch: d.ch, s: r1(d.s), rot: r1(d.rot) })),
+        holes: holes.map((h) => [r1(h.x), r1(h.y), h.r]),
+      }),
+      myState: () => ({ x: r1(p.x), y: r1(p.y), fa: Math.round(p.fa * 100) / 100, w: p.moving ? 1 : 0, sw: swings, n: G.spell.count, d: G.spell.allDone }),
+      world: () => ({
+        k: crabs.map((k) => [k.id, r1(k.x), r1(k.y), r1(k.z)]),
+        h: hidden.map((t) => [Math.round(t.x), Math.round(t.y)]),
+        c: chests.map((c) => [c.id, c.x, c.y, c.taps, c.got ? 1 : 0]),
+      }),
+      apply(w) {
+        for (const q of w.k) {
+          let k = crabs.find((o) => o.id === q[0]);
+          if (!k) crabs.push((k = mkCrab(q[0], q[1], q[2])));
+          k.tx = q[1]; k.ty = q[2]; k.z = q[3];
+        }
+        for (let i = crabs.length - 1; i >= 0; i--) if (!w.k.some((q) => q[0] === crabs[i].id)) crabs.splice(i, 1);
+        hidden.length = 0; w.h.forEach((q) => hidden.push({ x: q[0], y: q[1] }));
+        for (const q of w.c) {
+          let c = chests.find((o) => o.id === q[0]);
+          if (!c) chests.push((c = mkChest(q[0], q[1], q[2])));
+          c.taps = Math.max(c.taps, q[3]);
+          if (q[4]) openedChest(c);
+        }
+        for (let i = chests.length - 1; i >= 0; i--) if (!w.c.some((q) => q[0] === chests[i].id) && (!chests[i].got || chests[i].t > 1.9)) chests.splice(i, 1);
+      },
+      canEnd: () => chests.every((c) => (c.got ? c.t > 1.7 : c.t > 30)),
+      hostEvent(e, seat) {
+        if (e.k === 'word') {
+          const c = mkChest(nextId++, e.x, e.y);
+          chests.push(c);
+          G.team.toAll({ k: 'chest', id: c.id, x: c.x, y: c.y });
+        } else if (e.k === 'tap') {
+          const c = chests.find((o) => o.id === e.id);
+          if (!c || c.got) return;
+          c.taps++;
+          G.team.toAll(c.taps >= 3 ? { k: 'opened', id: c.id } : { k: 'tapped', id: c.id, by: seat });
+        } else if (e.k === 'hole') {
+          if (seat !== G.team.seat) G.team.toAll({ k: 'hole', x: e.x, y: e.y, r: e.r, by: seat });
+        } else if (e.k === 'dig') {
+          for (let i = hidden.length - 1; i >= 0; i--) {
+            const t = hidden[i];
+            if (G.dist(e.x, e.y, t.x, t.y) >= 80) continue;
+            hidden.splice(i, 1);
+            setTimeout(addHidden, 4000);
+            G.team.toAll({ k: 'found', x: e.x, y: e.y, t: t.kind, by: seat });
+            return;
+          }
+        } else if (e.k === 'crab') {
+          crabs.push(mkCrab(nextId++, e.x, e.y, 1.6, G.rand(-1, 1), G.rand(0.3, 1)));
+          if (crabs.length > 9) crabs.shift();
+        }
+      },
+      event(e) {
+        if (e.k === 'chest') {
+          if (!chests.some((o) => o.id === e.id)) chests.push(mkChest(e.id, e.x, e.y));
+          G.fx.burst(e.x, e.y, 30, { colors: ['#f6d98a', '#e0b860', '#fff4c2'], s0: 80, s1: 360, z0: 4, z1: 9, l0: 0.5, l1: 1 });
+        } else if (e.k === 'tapped') {
+          const c = chests.find((o) => o.id === e.id);
+          if (c && e.by !== G.team.seat) { c.shake = 0.25; G.fx.burst(c.x, c.y, 8, { type: 'star', colors: G.GLITTER, s0: 80, s1: 260 }); }
+        } else if (e.k === 'opened') { const c = chests.find((o) => o.id === e.id); if (c) openedChest(c); }
+        else if (e.k === 'hole') { if (e.by !== G.team.seat) addHole(e.x, e.y, e.r); }
+        else if (e.k === 'found') found(e);
+      },
       update(dt) {
         const inp = G.input;
-        p.swing -= dt;
+        p.swing -= dt; phaseT += dt;
+        movePals(dt);
         p.moving = inp.mag > 0;
         if (p.moving) {
           p.x += inp.mx * 245 * dt; p.y += inp.my * 245 * dt;
@@ -169,29 +267,50 @@
             glintT = 0.2 + (nd / 360) * 1.1;
           } else glintT = 0.5;
         }
-        // crabs
+        // crabs: the host moves them, and they scuttle away from whoever gets close
+        const kids = [p].concat(G.team.friends().map((f) => f.s));
         for (const k of crabs) {
           k.t += dt;
+          if (!G.team.isHost) {
+            const e = Math.min(1, 10 * dt);
+            if (k.z > 3 && !k.ran && G.dist(p.x, p.y, k.tx, k.ty) < 400) { G.sfx('squeak'); G.fx.text(k.tx, k.ty - 40, '!', '#fff', 30); }
+            k.ran = k.z > 3;
+            k.x += (k.tx - k.x) * e; k.y += (k.ty - k.y) * e;
+            continue;
+          }
           if (k.run > 0) { k.run -= dt; k.x += k.rx * 260 * dt; k.y += k.ry * 260 * dt; k.z = Math.abs(Math.sin(k.run * 12)) * 14; k.hx = k.x; }
           else {
             k.z = 0; k.x = k.hx + Math.sin(k.t * 1.3) * 46;
-            const d = G.dist(p.x, p.y + 16, k.x, k.y);
-            if (d < 58) { k.run = 0.9; k.rx = (k.x - p.x) / (d || 1); k.ry = (k.y - p.y - 16) / (d || 1); G.sfx('squeak'); G.fx.text(k.x, k.y - 40, '!', '#fff', 30); }
+            for (const q of kids) {
+              const d = G.dist(q.x, q.y + 16, k.x, k.y);
+              if (d >= 58) continue;
+              k.run = 0.9; k.rx = (k.x - q.x) / (d || 1); k.ry = (k.y - q.y - 16) / (d || 1);
+              if (G.dist(p.x, p.y, k.x, k.y) < 400) { G.sfx('squeak'); G.fx.text(k.x, k.y - 40, '!', '#fff', 30); }
+              break;
+            }
           }
           const e = edge(k.x, k.y);
           if (e > 0.92) { k.x = CX + ((k.x - CX) * 0.92) / e; k.y = CY + ((k.y - CY) * 0.92) / e; k.hx = k.x; }
         }
-        if (chest) {
-          chest.t += dt; chest.shake -= dt;
-          chest.rise = Math.min(1, chest.rise + dt * 2);
-          if (chest.got) {
-            chest.open = Math.min(1, chest.open + dt * 3.5);
-            if (chest.t > 1.9) {
-              if (G.spell.allDone) { G.finish(); return; }
-              holes.push({ x: chest.x, y: chest.y + 20, r: 38 });
-              chest = null; phase = 'play';
-              G.spell.nextWord(); setSigns();
-            }
+        // treasure chests
+        let ready = false;
+        for (let i = chests.length - 1; i >= 0; i--) {
+          const c = chests[i];
+          c.t += dt; c.shake -= dt;
+          c.rise = Math.min(1, c.rise + dt * 2);
+          if (!c.got) continue;
+          c.open = Math.min(1, c.open + dt * 3.5);
+          if (c.t > 1.9) {
+            ready = true;
+            addHole(c.x, c.y + 20, 38);
+            chests.splice(i, 1);
+          }
+        }
+        if (phase === 'chest') {
+          if (G.team.on) { if (phaseT > 2.5) nextWord(); }
+          else if (ready) {
+            if (G.spell.allDone) { G.finish(); return; }
+            nextWord();
           }
         }
         G.coins.update(dt, p.x, p.y + 10);
@@ -244,7 +363,8 @@
         for (const s of solids) if (cam.sees(s.x, s.y, 160)) stand.push({ y: s.y, o: s, k: s.kind });
         for (const s of signs) stand.push({ y: s.y, o: s, k: 'sign' });
         for (const k of crabs) if (cam.sees(k.x, k.y, 60)) stand.push({ y: k.y, o: k, k: 'crab' });
-        if (chest) stand.push({ y: chest.y + 20, o: chest, k: 'chest' });
+        for (const o of chests) stand.push({ y: o.y + 20, o, k: 'chest' });
+        for (const k in pals) stand.push({ y: pals[k].y + 26, o: pals[k], k: 'pal' });
         stand.push({ y: p.y + 26, o: p, k: 'kid' });
         stand.sort((a, b) => a.y - b.y);
         for (const it of stand) {
@@ -276,29 +396,36 @@
           } else if (it.k === 'chest') {
             if (!o.got) { c.strokeStyle = 'rgba(255,210,63,' + (0.5 + Math.sin(t * 6) * 0.3) + ')'; c.lineWidth = 6; c.beginPath(); c.ellipse(o.x, o.y + 20, 86, 44, 0, 0, TAU); c.stroke(); }
             G.drawChest(c, o.x, o.y + (1 - o.rise) * 30, 70 * (0.4 + o.rise * 0.6), o.open, o.shake > 0 ? 5 : 0);
+          } else if (it.k === 'pal') {
+            G.team.ring(c, o.x, o.y + 26, o.color, 32);
+            G.drawKid(c, o.x, o.y, o, o); shovel(c, o);
           } else {
-            G.drawKid(c, p.x, p.y, G.prof, p);
-            // shovel
-            const sw = p.swing > 0 ? Math.sin((p.swing / 0.28) * Math.PI) : 0;
-            const side = Math.cos(p.fa) >= 0 ? 1 : -1;
-            c.save(); c.translate(p.x + side * 22, p.y + 8); c.scale(side, 1); c.rotate(0.5 + sw * 1.1);
-            c.strokeStyle = '#8b5a2b'; c.lineWidth = 5; c.lineCap = 'round';
-            c.beginPath(); c.moveTo(0, -26); c.lineTo(0, 16); c.stroke();
-            c.fillStyle = '#cbd5e1'; c.strokeStyle = '#64748b'; c.lineWidth = 2;
-            c.beginPath(); c.moveTo(-9, 14); c.lineTo(9, 14); c.lineTo(8, 28); c.quadraticCurveTo(0, 38, -8, 28); c.closePath(); c.fill(); c.stroke();
-            c.restore();
+            G.drawKid(c, p.x, p.y, G.team.me(), p); shovel(c, p);
           }
         }
       },
 
       drawScreen(c) {
-        if (chest && !chest.got) G.hintArrow(c, chest.x, chest.y, '★');
-        else if (phase === 'play' && G.spell.hint) {
+        G.team.arrows(c, Object.keys(pals).map((k) => pals[k]));
+        const chest = chests.find((o) => !o.got);
+        if (chest) G.hintArrow(c, chest.x, chest.y, '★');
+        if (!chest && phase === 'play' && G.spell.active && G.spell.hint) {
           const s = signs.find((o) => !o.wrong && o.ch === G.spell.need);
           if (s) G.hintArrow(c, s.x, s.y - 60, s.ch);
         }
       },
     };
+  }
+
+  function shovel(c, who) {
+    const sw = who.swing > 0 ? Math.sin((who.swing / 0.28) * Math.PI) : 0;
+    const side = Math.cos(who.fa) >= 0 ? 1 : -1;
+    c.save(); c.translate(who.x + side * 22, who.y + 8); c.scale(side, 1); c.rotate(0.5 + sw * 1.1);
+    c.strokeStyle = '#8b5a2b'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, -26); c.lineTo(0, 16); c.stroke();
+    c.fillStyle = '#cbd5e1'; c.strokeStyle = '#64748b'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-9, 14); c.lineTo(9, 14); c.lineTo(8, 28); c.quadraticCurveTo(0, 38, -8, 28); c.closePath(); c.fill(); c.stroke();
+    c.restore();
   }
 
   G.register({
