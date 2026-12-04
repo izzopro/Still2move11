@@ -125,12 +125,22 @@
     c.restore();
   }
 
-  function create() {
+  const PKEYS = Object.keys(PARTS);
+  const partsMask = (car) => PKEYS.reduce((m, k, i) => m | (car.parts[k] ? 1 << i : 0), 0);
+  function setParts(car, mask) {
+    car.dmg = 0;
+    PKEYS.forEach((k, i) => { car.parts[k] = mask & (1 << i) ? 1 : 0; if (!car.parts[k]) car.dmg++; });
+  }
+  const r1 = (v) => Math.round(v * 10) / 10, r3 = (v) => Math.round(v * 1000) / 1000;
+  const apart = (a, b) => { const d = ahead(a, b); return Math.min(d, LEN - d); }; // distance along the loop, either way
+
+  function create(init) {
     const TOP = 385;
-    const car = mkCar(G.prof.color);
-    const start = at(0, 0);
+    const car = mkCar(G.team.me().color);
+    const start = at(0, [0, -95, 95][G.team.seat] || 0); // side by side on the grid
     car.x = start.x; car.y = start.y; car.a = start.ang;
-    let seg = 0, s = 0, nitro = 0.6, boosting = false, phase = 'race', phaseT = 0, smokeT = 0, offroad = false;
+    let seg = 0, s = 0, nitro = 0.6, boosting = false, phase = 'race', phaseT = 0, smokeT = 0, offroad = false, placed = 0;
+    const pals = {}; // the friends' cars, by seat
     const skids = [];
 
     const rows = [];
@@ -143,11 +153,12 @@
 
     const obs = [];
     const KINDS = ['cone', 'cone', 'crate', 'crate', 'tires', 'hay'];
-    for (let i = 0; i < 30; i++) {
+    if (init) init.obs.forEach((o) => obs.push({ s: o[0], x: o[1], y: o[2], kind: o[3], dead: false, rot: o[4], hold: 0, gone: 0 }));
+    else for (let i = 0; i < 30; i++) {
       const os = ((i + G.rand(0.2, 0.8)) * LEN) / 30;
       if (os < 500) continue;
       const q = at(os, G.rand(-150, 150));
-      obs.push({ s: os, x: q.x, y: q.y, kind: G.pick(KINDS), dead: false, rot: G.rand(0, TAU) });
+      obs.push({ s: os, x: q.x, y: q.y, kind: G.pick(KINDS), dead: false, rot: G.rand(0, TAU), hold: 0, gone: 0 });
     }
     const RC = ['#ef4444', '#3b82f6', '#f59e0b', '#10b981', '#ec4899'];
     const rivals = RC.map((color, i) => ({ s: 420 + i * 760, off: G.rand(-120, 120), offT: G.rand(-120, 120), timer: G.rand(1, 4), sp: G.rand(210, 280),
@@ -156,28 +167,101 @@
     G.cam.ax = 0.36; G.cam.ay = 0.5; G.cam.z = 0.76;
     G.cam.x = car.x; G.cam.y = car.y; G.cam.rot = start.ang;
 
-    function smash(o) {
-      o.dead = true;
+    /* what everyone sees when something gets smashed by a car going (vx, vy) */
+    function debris(o, vx, vy) {
       if (o.kind === 'cone') {
-        G.fx.add({ type: 'part', x: o.x, y: o.y, vx: car.vx * 1.1 + G.rand(-120, 120), vy: car.vy * 1.1 + G.rand(-120, 120), w: 20, h: 20, color: '#fb923c', rot: 0, vr: G.rand(-18, 18), max: 1.6, drag: 1.8, grav: 0 });
-        G.sfx('bump');
+        G.fx.add({ type: 'part', x: o.x, y: o.y, vx: vx * 1.1 + G.rand(-120, 120), vy: vy * 1.1 + G.rand(-120, 120), w: 20, h: 20, color: '#fb923c', rot: 0, vr: G.rand(-18, 18), max: 1.6, drag: 1.8, grav: 0 });
       } else if (o.kind === 'crate') {
-        for (let i = 0; i < 7; i++) G.fx.add({ type: 'part', x: o.x, y: o.y, vx: car.vx * 0.6 + G.rand(-260, 260), vy: car.vy * 0.6 + G.rand(-260, 260), w: G.rand(14, 30), h: 7, color: G.pick(['#b45309', '#d97706', '#92400e']), rot: G.rand(0, TAU), vr: G.rand(-14, 14), max: 1.5, drag: 2.4, grav: 0 });
+        for (let i = 0; i < 7; i++) G.fx.add({ type: 'part', x: o.x, y: o.y, vx: vx * 0.6 + G.rand(-260, 260), vy: vy * 0.6 + G.rand(-260, 260), w: G.rand(14, 30), h: 7, color: G.pick(['#b45309', '#d97706', '#92400e']), rot: G.rand(0, TAU), vr: G.rand(-14, 14), max: 1.5, drag: 2.4, grav: 0 });
+      } else if (o.kind === 'tires') {
+        for (let i = 0; i < 5; i++) G.fx.add({ type: 'tire', x: o.x + G.rand(-20, 20), y: o.y + G.rand(-20, 20), vx: vx * 0.7 + G.rand(-300, 300), vy: vy * 0.7 + G.rand(-300, 300), size: 13, color: '#111827', max: 1.4, drag: 2, grav: 0, rot: 0, vr: 0 });
+      } else {
+        G.fx.burst(o.x, o.y, 22, { type: 'rect', colors: ['#fde68a', '#fbbf24', '#f59e0b'], s0: 80, s1: 340, z0: 3, z1: 7, l0: 0.5, l1: 1.1 });
+      }
+    }
+    function smash(i) {
+      const o = obs[i];
+      o.dead = true; o.hold = 1.5; o.gone = 0;
+      debris(o, car.vx, car.vy);
+      G.team.toHost({ k: 'smash', i, vx: r1(car.vx), vy: r1(car.vy) });
+      if (o.kind === 'cone') G.sfx('bump');
+      else if (o.kind === 'crate') {
         G.addCoins(2);
         G.fx.text(o.x, o.y, '+2', '#ffd23f', 30);
         G.sfx('thunk'); G.cam.shake = 6; car.v *= 0.92;
       } else if (o.kind === 'tires') {
-        for (let i = 0; i < 5; i++) G.fx.add({ type: 'tire', x: o.x + G.rand(-20, 20), y: o.y + G.rand(-20, 20), vx: car.vx * 0.7 + G.rand(-300, 300), vy: car.vy * 0.7 + G.rand(-300, 300), size: 13, color: '#111827', max: 1.4, drag: 2, grav: 0, rot: 0, vr: 0 });
         if (car.v > 250) crash(car, 1, true); else { G.sfx('bump'); G.cam.shake = 6; }
         car.v *= 0.6;
-      } else {
-        G.fx.burst(o.x, o.y, 22, { type: 'rect', colors: ['#fde68a', '#fbbf24', '#f59e0b'], s0: 80, s1: 340, z0: 3, z1: 7, l0: 0.5, l1: 1.1 });
-        G.sfx('splat'); car.v *= 0.82;
+      } else { G.sfx('splat'); car.v *= 0.82; }
+    }
+    /* a rival racer gets shoved (by me, or on the host, by a friend) */
+    function knock(r, e) {
+      r.kvx += e.x; r.kvy += e.y;
+      if (e.hard) { crash(r.car, 1, false); r.hitT = 0.9; r.spinV = e.spin; r.fixT = 0; }
+    }
+    function movePals(dt) {
+      const here = G.team.friends();
+      for (const k in pals) if (!here.some((f) => f.seat === +k)) delete pals[k];
+      for (const f of here) {
+        const q = f.s;
+        let m = pals[f.seat];
+        if (!m) { m = pals[f.seat] = mkCar(f.color); m.x = q.x; m.y = q.y; m.a = q.a; m.at = -1; m.cool = 0; }
+        m.avatar = f.avatar; m.color = f.color;
+        if (m.at !== f.at) { // fresh news
+          if (m.at >= 0) { const lost = m.dmg; setParts(m, q.m); if (m.dmg > lost) G.fx.burst(m.x, m.y, 12, { type: 'star', colors: ['#fff', '#fde047', '#fb923c'], s0: 120, s1: 420, z0: 4, z1: 9, l0: 0.3, l1: 0.6 }); }
+          else setParts(m, q.m);
+          m.at = f.at; m.tx = q.x; m.ty = q.y; m.ta = q.a; m.vx = q.vx; m.vy = q.vy; m.steer = q.st; m.boost = q.b; m.s = q.s;
+        } else if (f.age < 0.4) { m.tx += m.vx * dt; m.ty += m.vy * dt; }
+        const ease = Math.min(1, 12 * dt);
+        if (G.dist(m.x, m.y, m.tx, m.ty) > 400) { m.x = m.tx; m.y = m.ty; }
+        else { m.x += (m.tx - m.x) * ease; m.y += (m.ty - m.y) * ease; }
+        m.a += G.angDiff(m.a, m.ta) * ease;
+        if (m.boost) G.fx.burst(m.x - Math.cos(m.a) * 42, m.y - Math.sin(m.a) * 42, 1, { colors: ['#fde047', '#fb923c', '#ef4444'], angle: m.a + Math.PI, spread: 0.3, s0: 120, s1: 320, z0: 4, z1: 9, l0: 0.15, l1: 0.35 });
+        // bumping a friend only moves my own car; their device does the same for theirs
+        m.cool -= dt;
+        const dx = car.x - m.x, dy = car.y - m.y, d = Math.hypot(dx, dy);
+        if (d < 60 && d > 0) {
+          const nx = dx / d, ny = dy / d;
+          car.x += nx * (60 - d) * 0.5; car.y += ny * (60 - d) * 0.5;
+          const imp = -((car.vx - m.vx) * nx + (car.vy - m.vy) * ny);
+          if (imp > 0) {
+            car.vx += nx * imp * 0.6; car.vy += ny * imp * 0.6; car.v = Math.max(0, car.v - imp * 0.25);
+            if (m.cool <= 0) { if (imp > 200) { crash(car, 1, true); m.cool = 0.8; } else { G.sfx('bump'); m.cool = 0.3; } }
+          }
+        }
       }
     }
 
     return {
-      peek: () => ({ car, rows, s, phase }),
+      peek: () => ({ car, rows, s, phase, obs, rivals, pals }),
+      init: () => ({ obs: obs.map((o) => [r1(o.s), r1(o.x), r1(o.y), o.kind, r3(o.rot)]) }),
+      myState: () => ({ x: r1(car.x), y: r1(car.y), a: r3(car.a), vx: r1(car.vx), vy: r1(car.vy), st: r3(car.steer), m: partsMask(car), b: boosting ? 1 : 0, s: r1(s), n: G.spell.count, d: G.spell.allDone }),
+      world: () => ({
+        dead: obs.reduce((a, o, i) => { if (o.dead) a.push(i); return a; }, []),
+        r: rivals.map((r) => [r1(r.s), r1(r.off), r1(r.offT), r1(r.sp), r1(r.kx), r1(r.ky), r1(r.kvx), r1(r.kvy), r3(r.spin), r3(r.spinV), r3(r.hitT), partsMask(r.car)]),
+      }),
+      apply(w) {
+        const dead = new Set(w.dead);
+        obs.forEach((o, i) => { if (dead.has(i)) o.dead = true; else if (!(o.hold > 0)) o.dead = false; });
+        w.r.forEach((q, i) => {
+          const r = rivals[i];
+          let gap = ahead(r.s, q[0]); if (gap > LEN / 2) gap -= LEN;
+          r.s = wrap(r.s + gap * (Math.abs(gap) > 300 ? 1 : 0.3));
+          r.off += (q[1] - r.off) * 0.3; r.offT = q[2]; r.sp = q[3];
+          r.kx = q[4]; r.ky = q[5]; r.kvx = q[6]; r.kvy = q[7]; r.spin = q[8]; r.spinV = q[9]; r.hitT = q[10];
+          setParts(r.car, q[11]);
+        });
+      },
+      hostEvent(e, seat) {
+        if (e.k === 'smash' && obs[e.i]) G.team.toAll({ k: 'smash', i: e.i, vx: e.vx, vy: e.vy, by: seat });
+        else if (e.k === 'knock' && rivals[e.i] && seat !== G.team.seat) knock(rivals[e.i], e);
+      },
+      event(e) {
+        if (e.k !== 'smash' || e.by === G.team.seat || !obs[e.i]) return;
+        const o = obs[e.i];
+        if (!o.dead || G.team.isGuest) debris(o, e.vx, e.vy);
+        o.dead = true; o.hold = 1.5; o.gone = 0;
+      },
       update(dt) {
         const inp = G.input, cam = G.cam;
         phaseT += dt;
@@ -196,7 +280,7 @@
         } else car.steer *= Math.exp(-8 * dt);
         if (boosting) { vt = maxV * 1.55; nitro = Math.max(0, nitro - dt * 0.36); }
         else nitro = Math.min(1, nitro + dt * 0.05);
-        if (phase === 'win') vt = maxV * 0.6;
+        if (phase === 'win' && !G.team.on) vt = maxV * 0.6; // playing together, finishers may keep driving
         car.v += G.clamp(vt - car.v, -300 * dt, (boosting ? 900 : 480) * dt);
         const hx = Math.cos(car.a), hy = Math.sin(car.a), grip = Math.min(1, 7 * dt);
         car.vx += (hx * car.v - car.vx) * grip; car.vy += (hy * car.v - car.vy) * grip;
@@ -252,7 +336,7 @@
                       phase = G.spell.allDone ? 'win' : 'cheer'; phaseT = 0;
                       repair(car);
                       G.fx.confetti(car.x, car.y, 50);
-                      G.toast(G.spell.allDone ? 'You win!' : 'Pit stop! Good as new!', '#ffd23f');
+                      G.toast(!G.spell.allDone ? 'Pit stop! Good as new!' : G.team.on ? 'You finished!' : 'You win!', '#ffd23f');
                       if (G.spell.allDone) G.sfx('win');
                     } else rows.forEach((r) => { if (r !== row) roll(r); });
                   }
@@ -268,20 +352,36 @@
           G.spell.nextWord();
           rows.forEach((r, i) => { r.s = wrap(s + 800 + i * 1000); roll(r); });
         } else if (phase === 'win') {
-          if (Math.random() < 0.3) G.fx.confetti(car.x + G.rand(-300, 300), car.y + G.rand(-200, 200), 6);
-          if (phaseT > 2.6) { G.finish(); return; }
+          if (Math.random() < (phaseT < 3 || !G.team.on ? 0.3 : 0.04)) G.fx.confetti(car.x + G.rand(-300, 300), car.y + G.rand(-200, 200), 6);
+          if (!G.team.on && phaseT > 2.6) { G.finish(); return; }
+          // in a race the host says who came where; the round ends when everyone has crossed
+          if (G.team.on && !placed && phaseT > 1.7 && G.team.place()) {
+            placed = G.team.place();
+            G.toast(['🥇 1st place!', '🥈 2nd place!', '🥉 3rd place!'][placed - 1] || '🏆', '#ffd23f');
+            G.say(['First place!', 'Second place!', 'Third place!'][placed - 1] || 'You did it!');
+          }
         }
 
-        // things to smash
-        for (const o of obs) {
-          if (o.dead) { const b = ahead(o.s, s); if (b > LEN * 0.3 && b < LEN * 0.7) o.dead = false; continue; }
-          if (G.dist(car.x, car.y, o.x, o.y) < 44) smash(o);
+        movePals(dt);
+
+        // things to smash (the host puts them back once nobody is near)
+        const racers = [s].concat(G.team.friends().map((f) => f.s.s));
+        for (let i = 0; i < obs.length; i++) {
+          const o = obs[i];
+          o.hold -= dt;
+          if (o.dead) {
+            o.gone += dt;
+            if (G.team.isHost && o.gone > 3 && racers.every((q) => apart(o.s, q) > 1500)) o.dead = false;
+            continue;
+          }
+          if (G.dist(car.x, car.y, o.x, o.y) < 44) smash(i);
         }
 
         // other racers
-        for (const r of rivals) {
+        for (let ri = 0; ri < rivals.length; ri++) {
+          const r = rivals[ri];
           r.cool -= dt; r.hitT -= dt; r.timer -= dt;
-          if (r.timer <= 0) { r.timer = G.rand(2, 5); r.offT = G.rand(-135, 135); }
+          if (G.team.isHost && r.timer <= 0) { r.timer = G.rand(2, 5); r.offT = G.rand(-135, 135); }
           r.off += (r.offT - r.off) * Math.min(1, dt * 0.8);
           r.s = wrap(r.s + r.sp * (r.hitT > 0 ? 0.35 : 1) * dt);
           r.kvx += -r.kx * 18 * dt; r.kvy += -r.ky * 18 * dt;
@@ -301,14 +401,15 @@
             if (imp > 0) {
               car.vx += nx * imp * 0.9; car.vy += ny * imp * 0.9;
               car.v = Math.max(0, car.v - imp * 0.45);
-              r.kvx -= nx * imp * 0.9; r.kvy -= ny * imp * 0.9;
+              const push = { k: 'knock', i: ri, x: r1(-nx * imp * 0.9), y: r1(-ny * imp * 0.9), hard: 0, spin: 0 };
               if (r.cool <= 0) {
                 if (imp > 150) {
                   crash(car, imp > 330 ? 2 : 1, true);
-                  crash(rc, 1, false);
-                  r.hitT = 0.9; r.spinV = G.rand(-7, 7); r.fixT = 0; r.cool = 0.6;
+                  push.hard = 1; push.spin = r1(G.rand(-7, 7)); r.cool = 0.6;
                 } else { G.sfx('bump'); r.cool = 0.3; }
               }
+              knock(r, push);
+              if (G.team.isGuest) G.team.toHost(push);
             }
           }
         }
@@ -374,7 +475,8 @@
           c.restore();
         }
         for (const r of rivals) if (cam.sees(r.car.x, r.car.y, 80)) drawCar(c, r.car, null);
-        drawCar(c, car, G.prof.avatar);
+        for (const k in pals) { const m = pals[k]; if (cam.sees(m.x, m.y, 80)) { G.team.ring(c, m.x, m.y, m.color, 52); drawCar(c, m, m.avatar); } }
+        drawCar(c, car, G.team.me().avatar);
         // letter gates (letters stay upright while the world turns)
         if (phase === 'race') {
           const need = G.spell.need, hint = G.spell.hint;
@@ -398,6 +500,7 @@
       },
 
       drawScreen(c) {
+        G.team.arrows(c, Object.keys(pals).map((k) => pals[k]));
         if (phase !== 'race' || !G.spell.hint) return;
         let best = null, bd = Infinity;
         for (const row of rows) {
@@ -414,6 +517,7 @@
     id: 'crash', title: 'Crash Dash Racers', land: 'Turbo Town', icon: '🏎️', icon2: '💥',
     colors: ['#3b82f6', '#22d3ee'], bg: '#5bb946',
     controls: { fire: 'boost', aim: false, color: '#f97316' },
+    race: true,
     create,
   });
 })();

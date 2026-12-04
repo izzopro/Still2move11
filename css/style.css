@@ -141,6 +141,49 @@ h2 { font-size: clamp(18px, 5.5vh, 36px); margin: 0 0 0 1.5vw; }
 .parent p { margin: 12px 0 6px; opacity: .9; }
 .parent .danger { background: #ef4444; border-radius: 10px; padding: 9px 14px; }
 
+/* ---------- play together ---------- */
+.card.together { background: linear-gradient(160deg, #8b5cf6, #ec4899); }
+.choices { flex: 1; display: flex; gap: 5vw; align-items: center; justify-content: center; width: 100%; }
+.choice {
+  width: min(36vw, 62vh); height: min(36vw, 62vh); border-radius: 22%; font-size: min(4.4vw, 7.6vh); font-weight: 900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+  box-shadow: 0 1.4vh 0 rgba(0, 0, 0, .3), inset 0 1vh 0 rgba(255, 255, 255, .25);
+}
+.choice span { font-size: min(13vw, 23vh); line-height: 1; }
+.choice.host { background: #f97316; }
+.choice.join { background: #2fbf71; }
+.note { margin: 1vh 0; font-size: clamp(14px, 4.6vh, 28px); font-weight: 900; text-align: center; min-height: 1.3em; }
+.bar .code { flex: 1; display: flex; gap: 2vw; justify-content: center; }
+.code .pic {
+  width: clamp(48px, 17vh, 104px); height: clamp(48px, 17vh, 104px); border-radius: 24%; background: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: clamp(28px, 11vh, 66px); line-height: 1;
+}
+.code .pic.empty { background: rgba(255, 255, 255, .18); border: 3px dashed rgba(255, 255, 255, .6); }
+.ghost { visibility: hidden; }
+.picgrid {
+  flex: 1; display: grid; grid-template-columns: repeat(6, min(13vw, 25vh)); grid-auto-rows: min(13vw, 25vh);
+  gap: min(1.6vw, 3vh); justify-content: center; align-content: center;
+}
+.picgrid .pic {
+  border-radius: 24%; background: rgba(255, 255, 255, .18); font-size: min(8vw, 15vh); line-height: 1; padding: 0;
+  box-shadow: 0 .8vh 0 rgba(0, 0, 0, .25);
+}
+.who { display: flex; gap: 4vw; justify-content: center; margin-top: 3vh; }
+.friend {
+  width: clamp(48px, 19vh, 110px); height: clamp(48px, 19vh, 110px); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(28px, 11vh, 66px); line-height: 1; box-shadow: 0 .8vh 0 rgba(0, 0, 0, .25);
+}
+.friend.empty { background: rgba(255, 255, 255, .1); border: 3px dashed rgba(255, 255, 255, .45); opacity: .6; }
+.friend.me { outline: 4px solid #ffd23f; outline-offset: 3px; }
+.room-games { flex: 1; width: 100%; display: flex; gap: 2.5vw; align-items: center; justify-content: center; }
+.room-game {
+  width: min(26vw, 46vh); height: min(20vw, 34vh); border-radius: 18px; font-weight: 900; font-size: min(2.7vw, 4.8vh);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; padding: 0 1vw;
+  box-shadow: 0 1vh 0 rgba(0, 0, 0, .3);
+}
+.room-game span { font-size: min(8vw, 14vh); line-height: 1; }
+.room-game:disabled { filter: saturate(.2) brightness(.7); }
+
 /* ---------- rotate prompt (the games are landscape) ---------- */
 #rotate {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center;

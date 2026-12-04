@@ -1,6 +1,6 @@
 /* Offline support: always try the network first so updates show up, fall back to the saved copy. */
-const CACHE = 'speller-arcade-v1';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/words.js', 'js/engine.js', 'js/hub.js',
+const CACHE = 'speller-arcade-v2';
+const FILES = ['./', 'index.html', 'css/style.css', 'js/words.js', 'js/engine.js', 'js/net.js', 'js/team.js', 'js/hub.js',
   'js/games/sillystring.js', 'js/games/crashdash.js', 'js/games/treasuredig.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {

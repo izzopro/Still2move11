@@ -1,2 +1,6 @@
 # Kids' first names stay off GitHub
 js/family.js
+# server build files and secrets
+node_modules/
+.wrangler/
+.dev.vars

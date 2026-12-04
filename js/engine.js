@@ -878,7 +878,9 @@
     const c = ctx;
     c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     if (G.state === 'play') {
-      if (!G.paused && !view.portrait) {
+      if (G.team) G.team.frame(dt); // Play Together: send and check, even while paused
+      if (G.state !== 'play') return;
+      if (!G.paused && !view.portrait && !(G.team && G.team.frozen())) {
         G.time += dt;
         spell.update(dt);
         inst.update(dt);
@@ -893,6 +895,7 @@
       if (inst.drawScreen) inst.drawScreen(c);
       drawHUD(c);
       drawControls(c);
+      if (G.team) G.team.draw(c);
     } else if (G.state === 'reward') {
       reward.update(dt);
       reward.draw(c);
@@ -900,7 +903,8 @@
   }
   function run() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop); }
 
-  G.startGame = function (id) {
+  /* init: the host's world layout, when joining a friend's game */
+  G.startGame = function (id, init) {
     const def = G.games[id]; if (!def) return;
     G.def = def;
     G.round = { coins: 0 };
@@ -909,7 +913,7 @@
     cam.reset(); releaseAll();
     G.state = 'play';
     spell.start(def.words || 3);
-    inst = def.create();
+    inst = def.create(init || null);
     cv.style.display = 'block';
     run();
   };
@@ -931,6 +935,7 @@
     if (G.state !== 'play' || G.paused) return;
     G.paused = true; releaseAll();
     if (G.ui) G.ui.pause(true);
+    if (G.team) G.team.paused();
   };
   G.resume = function () { G.paused = false; if (G.ui) G.ui.pause(false); };
 })();

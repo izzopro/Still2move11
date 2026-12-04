@@ -60,6 +60,39 @@
   <div id="parent-body" class="parent"></div>
 </section>
 
+<section id="s-together" class="screen bg">
+  <header class="bar">
+    <button id="t-back" class="round" aria-label="Back">◀</button>
+    <h2>Play together</h2>
+  </header>
+  <div class="choices">
+    <button id="t-host" class="choice host"><span>🎈</span>Play Together</button>
+    <button id="t-join" class="choice join"><span>🤝</span>Join</button>
+  </div>
+  <p id="t-note" class="note"></p>
+</section>
+
+<section id="s-join" class="screen bg">
+  <header class="bar">
+    <button id="join-back" class="round" aria-label="Back">◀</button>
+    <div id="join-slots" class="code"></div>
+    <button id="join-erase" class="round" aria-label="Erase">⌫</button>
+  </header>
+  <p id="join-note" class="note"></p>
+  <div id="join-grid" class="picgrid"></div>
+</section>
+
+<section id="s-room" class="screen bg">
+  <header class="bar">
+    <button id="room-back" class="round" aria-label="Leave">◀</button>
+    <div id="room-code" class="code"></div>
+    <span class="round ghost"></span>
+  </header>
+  <div id="room-who" class="who"></div>
+  <p id="room-note" class="note"></p>
+  <div id="room-games" class="room-games"></div>
+</section>
+
 <section id="s-pause" class="screen dim">
   <div class="row">
     <button id="p-quit" class="big-btn" aria-label="Games">🏠</button>
@@ -81,6 +114,8 @@
 <script src="js/family.js" onerror="void 0"></script>
 <script src="js/words.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/net.js"></script>
+<script src="js/team.js"></script>
 <script src="js/games/sillystring.js"></script>
 <script src="js/games/crashdash.js"></script>
 <script src="js/games/treasuredig.js"></script>

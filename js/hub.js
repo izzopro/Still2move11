@@ -4,7 +4,7 @@
   const G = window.G;
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-  const SCREENS = ['profiles', 'menu', 'stickers', 'avatars', 'parent', 'pause', 'reward'];
+  const SCREENS = ['profiles', 'menu', 'stickers', 'avatars', 'parent', 'pause', 'reward', 'together', 'join', 'room'];
 
   // Games still to come, shown as locked cards so the kids can see what is next.
   const SOON = [
@@ -54,6 +54,9 @@
     $('menu-coins').textContent = p.coins;
     $('menu-nstick').textContent = p.stickers.length;
     const box = $('cards'); box.innerHTML = '';
+    const tg = el('button', 'card together', '<div class="art">👫</div><div class="name"><span class="land">2 or 3 players</span>Play Together</div>');
+    tg.onclick = () => { click(); G.say('Play together'); $('t-note').textContent = ''; show('together'); };
+    box.appendChild(tg);
     G.order.forEach((id) => {
       const d = G.games[id], st = p.stars[id] || 0;
       const c = el('button', 'card');
@@ -98,13 +101,26 @@
   /* ---------- pause + reward ---------- */
   function soundIcon() { $('p-sound').textContent = G.data.sound ? '🔊' : '🔇'; }
   $('p-resume').onclick = () => { click(); G.resume(); };
-  $('p-quit').onclick = () => { click(); G.quit(); buildMenu(); show('menu'); };
+  function openMenu() { buildMenu(); show('menu'); }
+  G.show = show;
+  G.openMenu = openMenu;
+  // 🏠 during Play Together: the host takes everyone back to the picture room; a friend just leaves.
+  $('p-quit').onclick = () => {
+    click();
+    if (G.team.on && G.team.isHost) return G.team.toLobby();
+    if (G.team.on) G.team.leave();
+    G.quit(); openMenu();
+  };
   $('p-sound').onclick = () => { G.data.sound = !G.data.sound; G.save(); soundIcon(); click(); };
-  $('r-again').onclick = () => { click(); show(null); G.startGame(G.def.id); };
-  $('r-menu').onclick = () => { click(); G.quit(); buildMenu(); show('menu'); };
+  $('r-again').onclick = () => { click(); if (G.team.on) return G.team.startMatch(G.def.id); show(null); G.startGame(G.def.id); };
+  $('r-menu').onclick = () => { click(); if (G.team.on) return G.team.toLobby(); G.quit(); openMenu(); };
   G.ui = {
     pause(on) { soundIcon(); show(on ? 'pause' : null); },
-    rewardButtons(on) { if (G.state === 'reward') show(on ? 'reward' : null); },
+    rewardButtons(on) {
+      if (G.state !== 'reward') return;
+      $('r-again').style.visibility = G.team.isGuest ? 'hidden' : ''; // only the host starts the next round
+      show(on ? 'reward' : null);
+    },
   };
 
   /* ---------- grown-ups corner (press and hold to open) ---------- */
