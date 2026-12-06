@@ -37,7 +37,7 @@ DEFAULT PIPELINE (RECIPE.md has the details)
    - segments = speech ranges only
    - for duets, top-level active_speaker_detection {auto_detect: true}
 6. Check a frame sheet and the audio.
-7. Save to videos/NN_name_..._720p.mp4 and commit (pushing to GitHub currently fails with 403).
+7. Save to videos/NN_name_..._720p.mp4 then commit and push.
 8. Send me the file.
 9. Log a row in the "Singing Cartoon Style — Engine Notes" Claude Doc (doc 2fe57727-4340-46da-a2bf-021f9bc0a322; insert rows after block mx74z4rnf3t.9603).
 
@@ -45,6 +45,7 @@ ALTERNATIVE STYLE
 - If I say "Seedance version", do one Seedance 2.5 omni_reference pass at 720p 9:16 with the start image and the mixed audio as references. Write a lip-sync-first prompt with exact words and timings, mouth-shape rules, the gags, and a SOUND section that says no music and no text.
 - Seedance re-sings in an imitation voice, and I like that style too.
 - Mix any gag sound (a fart, a crash, a horn) into the audio reference itself and name it with its time in the prompt.
+- Seedance caps at about 30 s. For a longer recording, remove silences in the mix to fit, or split it into two shots.
 - For a new location, make a new start image with gpt_image_2_6 at 9:16, using the cowboy start frame as the reference.
 
 ENVIRONMENT QUIRKS
@@ -53,5 +54,5 @@ ENVIRONMENT QUIRKS
 - Long sandbox jobs (whisper) must run with background:true.
 - Upload flow: media_upload, then curl PUT, then media_confirm.
 
-The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance) and 15 (tense duet with bleeps, Wan + Sync). Wait for my next recording.
+The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance), 15 (tense duet with bleeps, Wan + Sync) and 16 (playpen skit with sick Dani and the babies, Seedance; recording trimmed to Seedance's 30 s cap by cutting silences). Wait for my next recording.
 ```
