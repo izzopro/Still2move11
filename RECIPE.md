@@ -95,6 +95,10 @@ Keep the character exactly as in the start image.
 - Check the audio envelope lag of each clip against the Wan audio; it should be 50 ms or less.
 - Video 15 cost 69 credits this way instead of 90.
 
+## Join and audio check (video 17)
+- Cut the mix into pieces that touch end to end without overlapping (the end of piece A is the start of piece B). Overlapping pieces push every later piece late by the overlap.
+- With `segments`, Sync keeps the input video's own audio outside the segments. That audio can be louder (the stereo Wan audio is downmixed) and slightly offset. Always put the exact mix back on the Sync output with `ffmpeg -map 0:v -map 1:a -c:v copy`. Build the mix from the Wan pieces' left channel (`pan=mono|c0=c0`), which matches the mix sample for sample.
+
 ## Duets (video 11)
 1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.
 2. **Who sings what:** tell the voices apart by pitch. His voice sits around 90–160 Hz, hers around 200–380 Hz.
