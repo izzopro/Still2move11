@@ -8,6 +8,7 @@ This is the current default, since video 10 ("Daddy song"). The creator's verdic
 - Use the creator's real voice. At least 75% must stay original; up to 25% may be invented for a punchline. That share is optional.
 - Every video gets sound design: each gag gets an audible sound.
 - Silly, goofy, vain humour, with physical gags that act out the words.
+- Keep the gags grounded: faces, timing and body language between the two of them, with real props they already have (guitar, hats, stools). Video 17's surreal gags (steam out of her ears, flying hams, a shattering jar) were "a little too weird"; the grounded remake 17b is the target. Use surreal gags only when the creator asks for them.
 
 ## Pipeline
 1. **Transcribe** the recording with word timestamps (faster-whisper `large-v3` in the Higgsfield sandbox). Note every non-voice sound (thump, cough, inhale) and its time; each one becomes a gag.
