@@ -99,6 +99,8 @@ Keep the character exactly as in the start image.
 ## Join and audio check (video 17)
 - Cut the mix into pieces that touch end to end without overlapping (the end of piece A is the start of piece B). Overlapping pieces push every later piece late by the overlap.
 - With `segments`, Sync keeps the input video's own audio outside the segments. That audio can be louder (the stereo Wan audio is downmixed) and slightly offset. Always put the exact mix back on the Sync output with `ffmpeg -map 0:v -map 1:a -c:v copy`. Build the mix from the Wan pieces' left channel (`pan=mono|c0=c0`), which matches the mix sample for sample.
+- Pick split points on a 30 fps frame boundary (a multiple of 1/30 s, e.g. 12.2333 or 12.2667, not 12.25). Then each Wan piece's video and its own audio join with no shift. Video 18 split at 12.25 and so ran piece B 17 ms late (video and audio together, so the lips stayed in sync).
+- Media upload names `.wav` audio as `.mp3`, so send Sync an mp3 and keep the wav for the final remux.
 
 ## Duets (video 11)
 1. **Starting image:** make it with `gpt_image_2_6` at 9:16. Give it the cowboy start frame plus a photo of the partner as references. Prompt for a matching silly 3D cartoon caricature of the partner, sitting on stools side by side, both front-facing, mouths closed. Video 11 used Higgsfield image job `d6955861-4271-4752-b05d-eff13bb25821`, the cowboy plus his wife Dani with a pink cowboy hat.

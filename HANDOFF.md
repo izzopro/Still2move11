@@ -54,5 +54,5 @@ ENVIRONMENT QUIRKS
 - Long sandbox jobs (whisper) must run with background:true.
 - Upload flow: media_upload, then curl PUT, then media_confirm.
 
-The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance), 15 (tense duet with bleeps, Wan + Sync) 16 (playpen skit with sick Dani and the babies, Seedance; recording trimmed to Seedance's 30 s cap by cutting silences) and 17 ("put some meat behind it" duet in the original barn, Wan + Sync). Wait for my next recording.
+The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance), 15 (tense duet with bleeps, Wan + Sync) 16 (playpen skit with sick Dani and the babies, Seedance; recording trimmed to Seedance's 30 s cap by cutting silences) 17 ("put some meat behind it" duet in the original barn, Wan + Sync), 17b (grounded Seedance remake of 17) and 18 (solo hungover "Everyday" take: keys jingle, hiccup, whiskey bottle, slump onto the guitar; Wan + Sync). Wait for my next recording.
 ```
