@@ -139,3 +139,10 @@ The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a t
 4. **Check each shot:** its audio envelope against the recording (expect 0.98+ correlation at 0 ms lag) and a frame strip for faces and gags.
 5. **Assemble here:** each shot at 30 fps, 720x1280, trimmed to its frame count from the start (outputs are 24 fps, 1440x2560, and run ~0.2–0.6 s long), concat, then mux the exact mix.
 6. **Gag timing:** the model times a silent gag on its own. Check when it actually happens (video 20b: the bubble popped at 6.0 s, after the cut). Speed up the silent stretch a little (up to ~15%) and/or move the SFX to the frame it happens on.
+
+## Continuing a skit (video 21, Benny's scene 2)
+- **"30 SECONDS LATER..." card:** a 2 s opener made here with ffmpeg: the master still blurred and darkened, bold white/yellow text with a black outline, a whoosh into the first shot. Everything else shifts 2 s later.
+- **Reuse the scene's keyframes** (same master, two-shots, close-ups). Make one new still only for a changed state (here: his face swollen with hives, beer and iced tea on the table) and use it for every shot after the change.
+- **Silent gag shot** (the EpiPen jab): MiniMax H3 with no audio reference works. Find when the action really happens in the clip and cut the window around it (here 0.9–3.7 s of a 5 s clip).
+- **Cheaper sound carrier:** instead of carrying the whole mix through Wan, build two "sound packs" in the sandbox (every SFX back to back with 0.5 s gaps at known offsets) and one 14 s ambience bed. Three Wan clips (~65 credits) carry them here, then the whole mix (voice + looped ambience + SFX) is built locally, and SFX can be retimed freely after seeing the shots.
+- A MiniMax shot's own audio can include added sounds (shot 2 added chest thumps), which lowers its envelope match (0.67) even when the lag is 0. The final mix uses the original recording, so check the lag, not just the correlation.
