@@ -41,8 +41,10 @@ DEFAULT PIPELINE (RECIPE.md has the details)
 8. Send me the file.
 9. Log a row in the "Singing Cartoon Style — Engine Notes" Claude Doc (doc 2fe57727-4340-46da-a2bf-021f9bc0a322; insert rows after block mx74z4rnf3t.9603).
 
-DIALOGUE SKITS (scenes, not songs, e.g. video 20 at Benny's café)
-- Lock the faces with gpt_image_2_6 keyframes (master wide shot, then each close-up made from it), cut a shot list by speaker, animate each shot with Kling 4.0 image-to-video at 720p 9:16, join at 30 fps with the full mix, then Sync Lipsync 3 on every spoken range with auto_detect. Check Sync for dropped frames and put the exact mix back on. RECIPE.md has the steps.
+DIALOGUE SKITS (scenes, not songs, e.g. video 20/20b at Benny's café)
+- Default is MiniMax H3 (my pick): lock the faces with gpt_image_2_6 keyframes (master wide shot, then each close-up made from it), cut a shot list by speaker, then make every shot with minimax_h3 from that shot's keyframe (image_references) plus my real voice clip (audio_references), 5 s minimum per shot. It keeps my real voice and moves only the speaker's mouth, at about 2 credits/s. Join at 30 fps with the full mix and SFX. RECIPE.md has the steps.
+- Fallback for a shot MiniMax fumbles: Kling 4.0 image-to-video + Sync Lipsync 3 (video 20's method).
+- Grok Video 1.5's audio input failed every time (Dec 2026); don't use it for lip sync.
 
 ALTERNATIVE STYLE
 - If I say "Seedance version", do one Seedance 2.5 omni_reference pass at 720p 9:16 with the start image and the mixed audio as references. Write a lip-sync-first prompt with exact words and timings, mouth-shape rules, the gags, and a SOUND section that says no music and no text.
@@ -57,5 +59,5 @@ ENVIRONMENT QUIRKS
 - Long sandbox jobs (whisper) must run with background:true.
 - Upload flow: media_upload, then curl PUT, then media_confirm.
 
-The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance), 15 (tense duet with bleeps, Wan + Sync) 16 (playpen skit with sick Dani and the babies, Seedance; recording trimmed to Seedance's 30 s cap by cutting silences) 17 ("put some meat behind it" duet in the original barn, Wan + Sync), 17b (grounded Seedance remake of 17) 18 (solo hungover "Everyday" take: keys jingle, hiccup, whiskey bottle, slump onto the guitar; Wan + Sync), 18b (Seedance version of 18) and 19 ("Everyday" take 2, Seedance: opens with him straining out a tight fart, made by adding 1.5 s of silence before the recording for the strain and a library fart; ends with him clapping for himself) and 20 (dialogue skit at Benny's café in Louisiana with Dani and the obnoxious waitress Barbie; Kling 4.0 cutscenes + Sync). Wait for my next recording.
+The last finished videos are 14 (solo fart gag, Seedance), 14b (curbside car-crash ending, Seedance), 15 (tense duet with bleeps, Wan + Sync) 16 (playpen skit with sick Dani and the babies, Seedance; recording trimmed to Seedance's 30 s cap by cutting silences) 17 ("put some meat behind it" duet in the original barn, Wan + Sync), 17b (grounded Seedance remake of 17) 18 (solo hungover "Everyday" take: keys jingle, hiccup, whiskey bottle, slump onto the guitar; Wan + Sync), 18b (Seedance version of 18) and 19 ("Everyday" take 2, Seedance: opens with him straining out a tight fart, made by adding 1.5 s of silence before the recording for the strain and a library fart; ends with him clapping for himself) and 20 (dialogue skit at Benny's café in Louisiana with Dani and the obnoxious waitress Barbie; Kling 4.0 cutscenes + Sync) and 20b (the same skit remade with MiniMax H3 straight from my voice; the new skit default). Wait for my next recording.
 ```
