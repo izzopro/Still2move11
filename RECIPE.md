@@ -133,7 +133,7 @@ Two Benny's shots (Mario's "You're my princess" close-up, and the two-shot of Da
 
 ## Dialogue skits: MiniMax H3 is the default (video 20b)
 The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a third of the price). Video 20b remade Benny's this way for about 150 credits.
-1. Same prep as video 20: transcript, master still, keyframes made from it, shot list cut by speaker.
+1. Same prep as video 20: transcript, master still, keyframes made from it, shot list cut by speaker. **Before generating, send the creator the transcript with MARIO or DANI on top of each line (with time ranges) and wait for their OK.** Pitch alone got the last line of video 23 wrong.
 2. **Voice clip per shot:** cut the shot's range from the original recording (voice only, no ambience, so mouths don't babble), fade the last 60 ms, pad with silence to the generation length. The recording is in this container, so cut and PUT the clips from here.
 3. **`minimax_h3`**, `aspect_ratio 9:16`, `image_references` = that shot's keyframe (no `start_image`, it can't be mixed with audio), `audio_references` = the clip, `duration` = shot length rounded up, **at least 5 s** (all three 4 s jobs failed with "Something went wrong"; at 5 s they worked). Prompt: "Vertical ... matching the reference image exactly", each line with its time range and speaker, "only the speaker moves their mouth", the gag, "One continuous shot, no cuts, no text, no music." Batch all shots at once; about 10–15 minutes.
 4. **Check each shot:** its audio envelope against the recording (expect 0.98+ correlation at 0 ms lag) and a frame strip for faces and gags.
@@ -157,4 +157,5 @@ The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a t
 - New location from the fair master + original solo frame: one two-shot still on a bench at dusk, then a close-up of each from that still. The belly stays right when the two-shot is the reference.
 - **MiniMax can start the voice late.** One 1.5 s line came back with the voice at 2.73 s instead of 0 (correlation 0.02 at 0 ms). Slide the shot's envelope over the reference to find the real start, then trim the shot from there. It matched at 0.97, so no re-render was needed.
 - Two shots stretched a line by ~100–250 ms (0.6–0.78 match). Those were re-rendered once with "starts talking immediately" in the prompt.
+- **Speaker mix-up:** the last line went to Mario but was Dani's voice. The creator kept the video as is. From now on the labeled transcript is reviewed by the creator before any generation.
 - **Sound packs:** a slot can come through silent (the cricket file starts with silence, so its first 4 s carried nothing). Measure every slot's level and onset in the carrier before mixing, and boost quiet ones (the rimshot needed x2.5).

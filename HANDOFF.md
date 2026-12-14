@@ -25,7 +25,7 @@ FULL AUTHORIZATION
 - If credits run low, work within the balance: for example, run Sync only on the speech ranges and splice the result back in. Never buy credits.
 
 DEFAULT PIPELINE (RECIPE.md has the details)
-1. Transcribe with faster-whisper large-v3 in the Higgsfield sandbox, using word timestamps plus a pitch check. My voice sits around 90–160 Hz, Dani's around 200–380 Hz.
+1. Transcribe with faster-whisper large-v3 in the Higgsfield sandbox, using word timestamps plus a pitch check. My voice sits around 90–160 Hz, Dani's around 200–380 Hz. If Dani is in it, send me the transcript first, each line with MARIO or DANI on top and its time range, and wait for my OK before generating anything (video 23 gave Dani's last line to Mario).
 2. Mix sound effects (and bleeps) into the pauses in the sandbox with numpy, then run a 0.95 limiter.
 3. Wan 2.7 (wan2_7) at 720p 9:16, in pieces of 15 s or less, driven by the mixed audio. Start images:
    - solo: 26cb4355-f415-4b35-8f9c-12346579c472
