@@ -163,6 +163,6 @@ The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a t
 ## Home studio skit (video 24, MiniMax H3)
 - New location from the original solo frame: a wide, a close-up, a two-shot with Dani in the doorway behind him, and a swollen-face state for after the beer. One more close two-shot (Dani's face large) was made later for her short line.
 - **A quiet start throws MiniMax off.** A count-in that began whispered came back with the model inventing its own loud counting (0.2–0.3 match, twice). Fix: give MiniMax a louder, evened-out copy of the clip (ffmpeg `dynaudnorm=f=100:g=9:m=30,volume=3dB,alimiter`). It matched at 0.97 first try. The final mix still uses the original recording.
-- **Small speaker in a busy frame:** Dani's 1-second line in the wide two-shot came back almost silent three times (Mario's mug-at-lips pose seems to win). Next try: a closer still with her face large (result noted below once checked).
+- **Small speaker in a busy frame:** Dani's 1-second line in the wide two-shot came back almost silent three times (Mario's mug-at-lips pose seems to win). A closer still with her face large (gpt_image from the two-shot) fixed it: 0.99 match on the first try.
 - Check sync on a dB (log) envelope too: quiet passages are invisible on a linear one.
 - **Sound-effect levels:** measure each effect against the voice at its time after mixing. Cap each effect's peak (0.6) instead of scaling the whole mix down, or a single loud click (string snap) drags the voice down with it.
