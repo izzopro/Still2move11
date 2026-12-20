@@ -171,3 +171,10 @@ The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a t
 - **Payoff after the last line:** the recording ended before the kiss, so a silent MiniMax shot (no audio reference) of the kiss was added as a 2.4 s tail; the mix just runs on with ambience + kiss, crowd "ooooh" and laugh. assemble.py handles a tail with no voice as-is.
 - **"Out of credits" with credits left:** a batch of 10 jobs had 5 refused as out of credits while the balance was ~1,600. Resubmitting the refused ones in groups of 1-2 worked. It looks like a cap on jobs running at once; submit about 5 at a time.
 - A face-palm two-shot (his face large, the fan's face squished by his hand) kept his lip sync at 0.99 while a second character is in frame.
+
+## Seedance remake of a MiniMax skit (video 25b)
+- One `seedance_2_5` `omni_reference` pass, 720p 9:16, 25 s = 175 credits. The recording was padded with silence to 25 s so the silent ending gag has room; the prompt says "no words" for that last stretch.
+- References: the wide stage still + the two-shot with the second character. The prompt lists each shot with time ranges and each line with its exact time, says "the fan NEVER speaks", and puts the gag sounds in a SOUND section. Seedance made the bar sounds itself (feedback, footsteps, thud, twangs, laughter).
+- Seedance re-voices the recording: words came back intact but drift up to ~0.3 s per line (envelope match 0.5–0.9 per line, not 0.95+ like MiniMax). Check with a transcript, not just the envelope.
+- Output is 24 fps with audio peaking at 1.3: convert to 30 fps and run the audio through volume 0.8 + a limiter.
+- A request that changes the plan right after a submit can't stop the first job; both are charged. Wait a moment before submitting when the creator is still typing.
