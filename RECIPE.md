@@ -166,3 +166,8 @@ The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a t
 - **Small speaker in a busy frame:** Dani's 1-second line in the wide two-shot came back almost silent three times (Mario's mug-at-lips pose seems to win). A closer still with her face large (gpt_image from the two-shot) fixed it: 0.99 match on the first try.
 - Check sync on a dB (log) envelope too: quiet passages are invisible on a linear one.
 - **Sound-effect levels:** measure each effect against the voice at its time after mixing. Cap each effect's peak (0.6) instead of scaling the whole mix down, or a single loud click (string snap) drags the voice down with it.
+
+## Bar gig skit (video 25, MiniMax H3)
+- **Payoff after the last line:** the recording ended before the kiss, so a silent MiniMax shot (no audio reference) of the kiss was added as a 2.4 s tail; the mix just runs on with ambience + kiss, crowd "ooooh" and laugh. assemble.py handles a tail with no voice as-is.
+- **"Out of credits" with credits left:** a batch of 10 jobs had 5 refused as out of credits while the balance was ~1,600. Resubmitting the refused ones in groups of 1-2 worked. It looks like a cap on jobs running at once; submit about 5 at a time.
+- A face-palm two-shot (his face large, the fan's face squished by his hand) kept his lip sync at 0.99 while a second character is in frame.
