@@ -1,5 +1,7 @@
 # Handoff prompt for a new thread
 
+**Keep replies to me short: a few plain lines.**
+
 **Default from video 26 on: make every video with Seedance 2.5 through my Higgsfield API (key saved on the cloud environment), with no approvals. See RECIPE.md "Seedance 2.5 via API (default)".**
 
 Copy everything inside the fence below into the first message of a new thread on the same repository (izzopro/Still2move11, branch `claude/cartoon-lipsync-animation-81uwwm`).
