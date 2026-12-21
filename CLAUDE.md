@@ -2,7 +2,7 @@
 
 Comedy music videos of the creator's 3D-cartoon hillbilly cowboy (and, in duets, his wife Dani), lip-synced to the creator's own voice recordings.
 
-When the creator sends a new recording, follow `RECIPE.md` exactly. In short: Wan 2.7 driven by the real recording, then library sound effects in the pauses, then Sync Lipsync 3 on the sung or spoken ranges, at 720p 9:16. Log each video in the "Singing Cartoon Style — Engine Notes" Claude Doc.
+When the creator sends a new recording, follow `RECIPE.md`. **Default since video 26 (the creator's standing order): Seedance 2.5 through the Higgsfield API** (`bytedance/seedance-2.5/reference-to-video`, 720p 9:16, one pass up to 30 s, the recording as `audio_urls`, a start image as `image_urls`), using the helper and steps in RECIPE.md "Seedance 2.5 via API (default)". Avoid Higgsfield connector (MCP) tool calls wherever the API or local tools can do the job, because each connector call can stop for the creator's approval. Log each video in the "Singing Cartoon Style — Engine Notes" Claude Doc.
 
 ## Standing authorization from the creator (always applies)
 - The creator has given full approval and full authorization to make these videos. Never ask for approval, confirmation or a choice. Pick sensible defaults and keep going.
@@ -13,5 +13,5 @@ When the creator sends a new recording, follow `RECIPE.md` exactly. In short: Wa
   - **Failed job:** retry with adjusted settings.
 - Never buy credits or spend money on the creator's behalf. If no workaround fits the balance, deliver the best finished version you can and say what's missing in the final message.
 - Tone of every video: silly, goofy, vain humour, a physical gag for every line, and an audible sound effect for every gag.
-- Model choice: if the creator names a model (for example "Seedance version"), use it. Otherwise use the default pipeline in `RECIPE.md`.
+- Model choice: if the creator names a model, use it. Otherwise use Seedance 2.5 through the Higgsfield API.
 - Keep a handoff prompt for starting a new thread in `HANDOFF.md`, and update it when the style or pipeline changes.
