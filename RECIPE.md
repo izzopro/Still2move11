@@ -202,3 +202,7 @@ The creator's order: every video goes through the Higgsfield API with Seedance 2
 ## Cutscenes and curses (video 29)
 - "Use cutscenes" = write EDITING: hard cuts with a camera angle per time range (wide from the foot of the bed, close-ups on the speaker). Seedance follows it well in one pass, and close-ups help lip sync.
 - Curses written in the prompt (even masked, f***/b***h) got the job flagged nsfw. Write clean stand-ins ("freaking", "son of a gun"), then splice the creator's real words back over Seedance's stand-ins (loudness-matched, 10 ms fades). Find both word times with whisper word timestamps.
+
+## No red face; API out of credits (video 30)
+- Seedance turned his face red for a whole angry rant even with "natural skin color". What worked: "his face keeps its normal natural skin tone in EVERY shot: he never turns red, pink or flushed, never strains or puffs his cheeks" and making him whiny/pouty instead of angry.
+- The API can run out of credits ("Your credit balance is too low"); the creator has auto-reload, which kicks in after a short while. Wait a few minutes and test with one cheap Seedream picture before falling back to the connector.
