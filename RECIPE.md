@@ -178,3 +178,8 @@ The creator picked MiniMax H3 over Kling + Sync (one step, real voice, about a t
 - Seedance re-voices the recording: words came back intact but drift up to ~0.3 s per line (envelope match 0.5–0.9 per line, not 0.95+ like MiniMax). Check with a transcript, not just the envelope.
 - Output is 24 fps with audio peaking at 1.3: convert to 30 fps and run the audio through volume 0.8 + a limiter.
 - A request that changes the plan right after a submit can't stop the first job; both are charged. Wait a moment before submitting when the creator is still typing.
+
+## Higgsfield API (key saved on the cloud environment, Dec 2026)
+- The creator's Higgsfield API key is saved as a network secret for `platform.higgsfield.ai` (header `Authorization: Key ...`). The proxy adds it, so send `Authorization: Key proxy-injected` and never put the real key in code or files. `GET /models` lists what the API offers.
+- The API has Seedance 2.5 (`bytedance/seedance-2.5/reference-to-video`), Wan 2.7, Kling 4.x, and MiniMax H3 only in the **Lite / Highspeed** versions (480P/768P, 4–15 s). It does **not** have full MiniMax H3 (1440p) or GPT Image 2.6.
+- So the default skit pipeline (MiniMax H3 + GPT Image 2.6 stills) stays on the Higgsfield connector, which is already allowed without prompts in `.claude/settings.json`. Use the API only where it has the same model.
