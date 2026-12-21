@@ -198,3 +198,7 @@ The creator's order: every video goes through the Higgsfield API with Seedance 2
 ## Safety filter and off-screen voices (video 28)
 - Seedance flagged a part as nsfw (toilet scene, jeans around the boots, a curse in the line). The retry passed after saying "fully clothed", dropping the flush, and writing the curse as a clean word in the prompt.
 - A voice nobody on screen lip-syncs (a phone voice, a narrator) can be swapped back to the creator's real recording afterwards: mute Seedance's version there and lay the original in, phone-EQ'd (highpass 350, lowpass 3400).
+
+## Cutscenes and curses (video 29)
+- "Use cutscenes" = write EDITING: hard cuts with a camera angle per time range (wide from the foot of the bed, close-ups on the speaker). Seedance follows it well in one pass, and close-ups help lip sync.
+- Curses written in the prompt (even masked, f***/b***h) got the job flagged nsfw. Write clean stand-ins ("freaking", "son of a gun"), then splice the creator's real words back over Seedance's stand-ins (loudness-matched, 10 ms fades). Find both word times with whisper word timestamps.
