@@ -206,3 +206,7 @@ The creator's order: every video goes through the Higgsfield API with Seedance 2
 ## No red face; API out of credits (video 30)
 - Seedance turned his face red for a whole angry rant even with "natural skin color". What worked: "his face keeps its normal natural skin tone in EVERY shot: he never turns red, pink or flushed, never strains or puffs his cheeks" and making him whiny/pouty instead of angry.
 - The API has its own prepaid dollar balance, separate from the higgsfield.ai plan credits, managed under Billing at console.higgsfield.ai. The website's "Credits auto-refill" most likely does not cover it. When it runs low, videos fail with "Your credit balance is too low" even though a cheap Seedream picture may still go through, so a picture is NOT proof that the balance reloaded (video 30 got this wrong). Tell the creator, and ask before using plan credits through the connector.
+
+### Repeated lines and top-up delay (video 31)
+- Seedance may say a line twice when a cutaway lands on it. Compare the output transcript with the recording, and cut the repeat where one end falls on a camera cut so the jump is invisible.
+- After the creator tops up, the API balance can take a few minutes to register. Retry every 2 minutes, only on the "balance is too low" error, and run only one retry loop at a time so nothing is paid for twice.
