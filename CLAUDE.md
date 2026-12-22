@@ -15,4 +15,5 @@ When the creator sends a new recording, follow `RECIPE.md`. **Default since vide
 - Never buy credits or spend money on the creator's behalf. If no workaround fits the balance, deliver the best finished version you can and say what's missing in the final message.
 - Tone of every video: silly, goofy, vain humour, a physical gag for every line, and an audible sound effect for every gag.
 - Model choice: if the creator names a model, use it. Otherwise use Seedance 2.5 through the Higgsfield API.
+- After every video, update "Prompting notes" in `RECIPE.md` with what worked and what did not, and read those notes before writing the next prompt.
 - Keep a handoff prompt for starting a new thread in `HANDOFF.md`, and update it when the style or pipeline changes.

@@ -210,3 +210,20 @@ The creator's order: every video goes through the Higgsfield API with Seedance 2
 ### Repeated lines and top-up delay (video 31)
 - Seedance may say a line twice when a cutaway lands on it. Compare the output transcript with the recording, and cut the repeat where one end falls on a camera cut so the jump is invisible.
 - After the creator tops up, the API balance can take a few minutes to register. Retry every 2 minutes, only on the "balance is too low" error, and run only one retry loop at a time so nothing is paid for twice.
+
+## Prompting notes (update after every video)
+The creator called video 31 "absolutely hilarious". Use its prompt as the template. What it did:
+- **Two stills, two locations:** one image of the main set and one of the cutaway (Dani at home), both passed in `image_urls`, and the prompt says which is which.
+- **Fixed order:** characters, editing style, lip-sync rule, timed LINES (who says what, in seconds), timed SHOTS AND GAGS, then SOUND.
+- **A straight man:** the anchor stays professional while things get worse. Her reactions carry the joke more than the fart does.
+- **One gag that escalates:** fart, frozen smile, fanning with notecards, clothespin, hair going flat. Better than unrelated gags.
+- **A silent cutaway character:** Dani only reacts and the prompt says she NEVER speaks, so she can't steal a line.
+- **Props that tell a joke in the still:** the "MY HUSBAND IS FAMOUS" mug, the 6:00 clocks. Put readable text in the still, not in the video prompt.
+- **Say what must not happen, in every shot:** no red face, no straining, no music, no captions.
+
+Still to improve:
+- Cutaways over a spoken line can make Seedance repeat it (video 31, twice). Try placing cutaways in pauses, or say "each line is spoken exactly once".
+- Props can show up early (the clothespin appeared about 20 s before its cue). Try saying when a prop is first seen.
+- Names can come out wrong ("Izzo" was heard as "Islow"). Try spelling it by sound in the prompt: "IZ-oh".
+
+After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
