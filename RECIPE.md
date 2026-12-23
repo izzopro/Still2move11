@@ -247,4 +247,14 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Bleeps: write clean stand-ins in the prompt, then replace each one with a 1 kHz tone in the edit, muted underneath, about 50 ms wider than the word. Transcribe again to check nothing leaks.
 - Check cups and wrappers for real brand logos and blur them.
 
+**Videos 36 and 37 (supermarket showdown, gym butt towel; new scripts in the creator's cloned voice):**
+- The creator rejected the outer space idea ("I don't like that"). For a brand new idea, pitch two or three short ones and let them pick before generating anything; a job cannot be cancelled once it is in progress.
+- New lines: `tools/clone_say.py` clones the creator's voice locally for free. Check every line with whisper; reword a line that slurs ("That ain't a ham" became "that is not a ham"). A one-word shout is weak alone: say "And then I said, boo!" and cut the last word.
+- Raw curses in the uploaded audio seem to trip the safety filter: the "hot dog looking" line was blocked three times, then passed with the curses silenced in the audio, a tame stand-in in the prompt, and the scene split in two. Bleep afterwards.
+- Lifting, straining or "out of breath" turns Mario's face red even when the prompt says never red. Ask for "relaxed, smug smile" and "sleepy" instead, and "same pale natural skin tone as in the reference image".
+- Say who wears a prop and who does not ("the star badge is ONLY on Gary's shirt; Mario's shirt has NO badge"), or it jumps to the wrong person.
+- Eight lines in 30 s drops the last one. Four lines in 18 s was perfect.
+- Small lettering comes out wrong (HAM became MAM). In a still shot, cover it with a small overlay picture.
+- Best gags: a long silent stare before "Boo!", the toilet paper avalanche, the granny lifting the barbell behind him, the phone camera view.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
