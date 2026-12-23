@@ -234,4 +234,10 @@ Learned on video 32 (sequel to 31):
 - Say "holding his guitar" in EVERY Mario shot: it vanished in two shots.
 - Seedance opened with 4 s before the first word. Say when the first word starts, and trim the dead air.
 
+Learned on video 33 (bed scene, third part):
+- The first pass of both halves was blocked as nsfw. What passed: his belly fully covered by the shirt in the still, "fully dressed under the quilt, wholesome family-friendly sitcom", both ages stated as grown adults (Dani's close-ups look young), no flirting in bed, no hitting, no "gasses" headline.
+- Tiny one-word lines between pauses ("Are you...", "What?") can get dropped. Check for them and lay the creator's own audio in on a wide shot.
+- Callbacks land the ending: the anchor's clothespin, the newspaper headline, the tea. Plant the prop in the still and let the matching line pay it off.
+- If the recording ends with its own fart, tell Seedance which seconds are the fart and that nobody's mouth moves. It kept it in place.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
