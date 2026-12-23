@@ -265,4 +265,11 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Fades to black can leave over a second of nothing: trim it. Invented lettering on clothes comes out misspelled: ask for a plain back, or blur it.
 - Dani can be the heart of the video without a word: slow head shake, sigh, then she stands beside him. The creator asked for this.
 
+**Video 39 (Every Day, part 2 of the punk rock dream):**
+- Give every line of the daydream a reality twin after the cut: stage sweat = leaking pipe, fans wanting a piece of him = raccoon pulling his pajamas, Dani on tambourine = Dani with a pot lid.
+- Seedance blocked Dani's ending twice as nsfw because the cartoon Dani looked too young. A new still with "mature woman in her late forties, smile lines, adult height" passed at once. Use `refs/garage_dani_pot_lid.jpg` for her from now on.
+- Sung lines over loud music get re-sung by Seedance (longer, in tune). That suits a dream shot. For the exact recording, lay it over a garage shot.
+- If someone enters, say from which side and "her face toward the camera", or she walks in backwards.
+- Concert shots come out quieter than quiet scenes: raise them about 1.7 times in the edit so the cut back to silence hits.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
