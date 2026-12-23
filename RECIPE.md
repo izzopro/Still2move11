@@ -226,4 +226,12 @@ Still to improve:
 - Props can show up early (the clothespin appeared about 20 s before its cue). Try saying when a prop is first seen.
 - Names can come out wrong ("Izzo" was heard as "Islow"). Try spelling it by sound in the prompt: "IZ-oh".
 
+Learned on video 32 (sequel to 31):
+- "Each line is spoken EXACTLY ONCE, never repeated" plus cutaways only between lines worked: no repeated lines.
+- For a sequel, edit the old stills to carry the damage forward (flat hair, clothespin, later clock). A third still for the ending only (PLEASE STAND BY) also worked, when the prompt says "at the END ONLY".
+- Set up and pay off: Mario describes the mug, then a hard cut to Dani holding it.
+- Seedance played the finale fart as a power-down clunk because lights, papers and the fart shared one moment. Give the big sound its own moment, and check it on a spectrogram. `sfx/big_fart_2s.mp3` is a clean one to lay in.
+- Say "holding his guitar" in EVERY Mario shot: it vanished in two shots.
+- Seedance opened with 4 s before the first word. Say when the first word starts, and trim the dead air.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
