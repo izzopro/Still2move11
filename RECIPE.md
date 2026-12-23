@@ -240,4 +240,11 @@ Learned on video 33 (bed scene, third part):
 - Callbacks land the ending: the anchor's clothespin, the newspaper headline, the tea. Plant the prop in the still and let the matching line pay it off.
 - If the recording ends with its own fart, tell Seedance which seconds are the fart and that nobody's mouth moves. It kept it in place.
 
+Learned on video 34 (pulled over, three parts, lots of cutaways):
+- Creative cuts that worked: rear-view mirror close-up, boots walking up, view from inside the cab, a prop shot (cardboard plate), a flashback using an old still, an END ONLY still. Give each part its own 2-3 stills.
+- Deputy Darla's stills are saved in `refs/`. Reuse her look: wild red hair, crooked hat, aviators, powdered sugar, mustard stains, mustard bottle in the belt holster.
+- Many short shots make Seedance drop or mumble lines. Three were missing here. Fix without paying again: lay the creator's own line over a shot where the speaker is off screen or far away, and cut out mumbling.
+- Bleeps: write clean stand-ins in the prompt, then replace each one with a 1 kHz tone in the edit, muted underneath, about 50 ms wider than the word. Transcribe again to check nothing leaks.
+- Check cups and wrappers for real brand logos and blur them.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
