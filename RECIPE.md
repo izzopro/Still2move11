@@ -257,4 +257,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Small lettering comes out wrong (HAM became MAM). In a still shot, cover it with a small overlay picture.
 - Best gags: a long silent stare before "Boo!", the toilet paper avalanche, the granny lifting the barbell behind him, the phone camera view.
 
+**Video 38 (Shut your mouth: punk rock makeover, dream concert, garage at 1 a.m.):**
+- Dream versus reality works best when every dream prop has a sad twin in the garage still: mohawk = feather duster, vest = trash bag, microphone = plunger on a rake, crowd = garden gnomes. Loud music in the dream, total silence in the garage.
+- Black and white works when the stills themselves are black and white and the prompt says which shot gets color first (only the mohawk).
+- A pretend guitar turns into a real one unless the still shows the exact object being strummed. A push broom held like a guitar, plus "there is NO real guitar", fixed it.
+- Mouth noises (dun dun dun) get smoothed out by Seedance. Lay the creator's own recording back over that shot.
+- Fades to black can leave over a second of nothing: trim it. Invented lettering on clothes comes out misspelled: ask for a plain back, or blur it.
+- Dani can be the heart of the video without a word: slow head shake, sigh, then she stands beside him. The creator asked for this.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
