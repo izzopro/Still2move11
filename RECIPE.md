@@ -272,4 +272,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - If someone enters, say from which side and "her face toward the camera", or she walks in backwards.
 - Concert shots come out quieter than quiet scenes: raise them about 1.7 times in the edit so the cut back to silence hits.
 
+**Video 40 (Band promo at the grocery store):**
+- When the joke is Mario getting someone wrong, make the truth obvious to the viewer. Roz's first still looked like a man, so it was redone with a rounder woman's face, lashes and big hoop earrings. The joke then lands on Mario, not on her. Reuse `refs/grocery_mario_roz.jpg`.
+- A punch passes the filter as a point of view shot: fist fills the picture, white comic flash, "no contact is shown", then he flies into something soft and silly and is "unhurt".
+- All four scenes passed on the first try with one still for the start of the scene and one for its last shot.
+- Seedance dropped the "Ohhh" after the punch. Lay the original groan over the flying shot.
+- Blurry signs in the background of close-ups come out misspelled. Blur them more in the edit, or ask for no sign in that still.
+- For a curse, silence it in the uploaded audio, write "freaking" in the prompt so the mouth moves, then put the bleep over it.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
