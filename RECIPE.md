@@ -288,4 +288,13 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Mario plus Dani in their hats: `refs/mario_hat.jpg` and `refs/dani_minivan.jpg` together make a good two-shot.
 - New lines for Dani: the stock voice in `tools/clone_say.py` is a man. Use Kokoro (`pip install kokoro-onnx`, voice `af_aoede`, speed 0.88), which is close to her pitch.
 
+**Video 42 (Took Too Many, hospital; same recording as video 41, new story):**
+- The creator likes reusing one recording for a whole new story. Go line by line and find a second meaning for each one ("put them down", "too hard", "says 400"). Pitch three, let them pick, and don't add new lines.
+- Adult jokes pass the filter when objects tell them: a bed that rises by itself, a hat that springs up, a monitor that blows up, a "TAKE ONE" label.
+- Blocked: "Dani pulls Mario inside the closet, both fully dressed" plus an arm at the door. Passed: the bed rolls through the door and the door slams by itself.
+- End on bystanders. An old couple listening outside the door with one last tablet is a stronger ending than showing Mario and Dani.
+- Dani in love: "heart eyes, dreamy smile, so proud of him" in the character line gave it in every shot.
+- Seedance re-sings shouted lines in a chase every time ("Let's go!"). Plan to lay the original over that shot.
+- An "empty" bottle in close-up still had tablets in it. Zoom in on the label in the edit.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
