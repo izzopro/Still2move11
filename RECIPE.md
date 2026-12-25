@@ -297,4 +297,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Seedance re-sings shouted lines in a chase every time ("Let's go!"). Plan to lay the original over that shot.
 - An "empty" bottle in close-up still had tablets in it. Zoom in on the label in the edit.
 
+**Video 43 (Thanks Baby, studio to kitchen):**
+- **The creator's tone note:** "way more edgier, way more hard comedy, don't be corny." They turned down new setups with extra plots and said "keep it at the original idea I gave you." When they give a setup, film that setup and put the comedy in the acting.
+- Deadpan recipe: "shot like a serious drama, nobody mugs, nobody knows they are funny, long uncomfortable stares", dim real lighting, a grimy room, one gross physical detail per line (guitar pick from the belly button, petting the raw chicken).
+- Seedance can grow a "wet kiss print" into a lump. Make a still with a "flat, thin, see-through smear, nothing sticking out" and film that shot by itself.
+- His sung first line came back higher than the recording. Lay the original over it, matched to the loudest syllable. His close-up song in the kitchen kept his real pitch.
+- A quick "Hey, hold on" between two gags was dropped. Give each short line its own shot.
+- End on a silent stare into the camera, one blink, then one loud sound.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
