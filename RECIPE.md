@@ -280,4 +280,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Blurry signs in the background of close-ups come out misspelled. Blur them more in the edit, or ask for no sign in that still.
 - For a curse, silence it in the uploaded audio, write "freaking" in the prompt so the mouth moves, then put the bleep over it.
 
+**Video 41 (Burnt Christmas cookies):**
+- For a "they're having fun" ending, stay outside: the house bounces, lights flash, plastic Santa covers his eyes, everything blows at once. It passed the filter and is funnier than showing anything. Give that shot no audio reference and say "no voices".
+- Farts mixed into the uploaded audio in the pauses, with their times in the prompt, came through for five of six gags. Short ones on stair steps came out quiet, so lay them over again in the edit.
+- "Flour cloud, filmed from behind, face completely white" was blocked as nsfw. "A bag of flour tips over onto her hat and glasses", filmed wide, passed.
+- Seedance dropped a one-word line ("Sure.") that came just before a gag, and re-sang shouted lines ("Let's go!"). Lay the originals back in.
+- Mario plus Dani in their hats: `refs/mario_hat.jpg` and `refs/dani_minivan.jpg` together make a good two-shot.
+- New lines for Dani: the stock voice in `tools/clone_say.py` is a man. Use Kokoro (`pip install kokoro-onnx`, voice `af_aoede`, speed 0.88), which is close to her pitch.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
