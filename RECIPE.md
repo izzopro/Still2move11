@@ -305,4 +305,11 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - A quick "Hey, hold on" between two gags was dropped. Give each short line its own shot.
 - End on a silent stare into the camera, one blink, then one loud sound.
 
+**Video 44 (You're Out, the barbecue song on the original stools):**
+- The creator's "original photo" of both of them is `videos/11_duet_start_image.png` (two wooden stools, rope, horseshoe). Used alone as the only reference it kept both faces and clothes right in all four scenes, and all passed the first time.
+- Running gags beat single gags: Dani takes a breath to sing, he keeps stopping the song, her cheeks grow until she lets it out.
+- Locked wide shot plus slow movement works very well: he pushes her stool out on the right, she slides back in from the left. Say "camera locked" and name the edge of the picture.
+- Seedance re-sang both of Dani's sung lines higher and shorter. When a sung line is at the start of a scene, lay the original over it; keep her mouth partly hidden (beside his ear) so the timing is forgiving.
+- It can also double a word ("break, break"). Compare the transcript with the recording word by word.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
