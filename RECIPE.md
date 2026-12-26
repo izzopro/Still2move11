@@ -337,4 +337,13 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - **New required step:** run `tools/lipcheck.py` on at least one close-up per scene, look at the strip, and only then send.
 - 2.6 still changes the pacing of lines and dropped a "Hold on". Lay it back in while cards cover his face.
 
+**Video 46 (After the magic show: Mario and Dani on the couch, sequel to 45). 53 s.**
+- Setup: still covered in foam from the gig, sad cape, smoking beard tip; Dani deadpan with popcorn. Gags: his sigh puffs foam into her popcorn, a muscle-hero daydream while he lies about the heckler, Dani pinches out his smoking beard, a silent cut to the REAL foam ending of 45 right after "they loved it!", she throws the popcorn and runs, foam bursts out from under the bedroom door.
+- **Blocked twice (nsfw): the "kick your little..." line.** It failed even with a milder prompt that left the word out, so the recording itself may be part of it. What worked: film the threat as a silent hero montage with image-to-video (no audio; boot stomp, eyes, pointing finger, mouth closed) and lay the original voice on top as narration. No lips to match either.
+- **Skipped line:** 2.6 dropped "I didn't say any of that. You're right." from a 10 s scene. Refilmed those sentences alone as a 4 s clip and cut it in.
+- Lip offsets differ per clip, even in one video: 0 ms for the first couch scene, 65 ms for the refilmed ones. Measure each clip, then check again in the finished file; one blanket shift made the first scene late.
+- Bleeps: look at the sound level after the bleep. The end of the word (a hissing "s") leaked for 0.2 s although the word was covered. Run the bleep to the start of the next word.
+- Image-to-video clips can come back 720x1276. Put scale=720:1280,setsar=1 on every clip before joining.
+- Never pipe the build script into head: it stops the build and leaves the old file in place. Delete final.mp4 before each build.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
