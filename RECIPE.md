@@ -346,4 +346,15 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Image-to-video clips can come back 720x1276. Put scale=720:1280,setsar=1 on every clip before joining.
 - Never pipe the build script into head: it stops the build and leaves the old file in place. Delete final.mp4 before each build.
 
+**Video 47 (Good Singing: solo, home studio, horse at the window). 1:01.**
+- The recording had no setup, only failed takes, cough syrup and then good singing. The story came from the sounds in it: cracks, a squeak and real gulps.
+- Silent straight man again: a bored horse at the window that never makes a sound reacts to every take. The syrup bottle has a horse on the label, so the last note comes out as a whinny and the horse shuts the window on him.
+- Stills: `refs/studio_horse_window.jpg` (wide, main image), `refs/studio_horse_closeup.jpg` (face and lips only, it came out in daylight, so the prompt says "It is NIGHT"), `refs/golden_concert_mario.jpg` (daydream). All six scenes passed the first time.
+- Prompt lines that kept the bad singing bad: "do not re-sing it, do not improve it, every voice crack". Pitch matched the recording in all four scenes.
+- Lip offsets again differed per scene: 45, 35, 0 and 35 ms earlier.
+- Fireworks and crowd covered the big high note. Laying the original note on top while the mouth is wide open fixed it.
+- Silent gag scenes from image-to-video come back quiet. Boost them (gulps, whinny) before mixing.
+- Big mustache: `lipcheck.py` now takes two extra numbers, X,Y,W,H,DY,MH, to look lower than the nose box. Without them the strip only showed mustache.
+- When the last gag happens on the last frame, hold that frame for one second.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
