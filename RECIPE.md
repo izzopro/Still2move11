@@ -327,4 +327,14 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - For the teen nobody can place, the joke is on Mario's "Young man" and the principal's shrug, never on the teen.
 - Cutaway sheet tip: a 24 s scene needs more than 20 tiles, or the ending is missing from the check.
 
+**Video 45b (Magic Mario, lip sync fixed). The creator said of 45: "that was really funny, but his lip sync was way off."**
+- What went wrong: the mustache hung over the lips, "nervous smile" gave a frozen grin, gags and wide shots ran over the lines, and nobody had measured the mouth.
+- **Bearded or masked character:** make a close-up still with a short mustache and both lips clearly visible (`refs/magic_mario_closeup.jpg`), pass it as image 1, and write "NEUTRAL mouth, no frozen grin".
+- **Put lip sync first in the prompt**, before the style: mouth opens exactly with each word, lips shut on M, B, P, round on O, W, closed in every pause, front view whenever someone speaks, never covered by a hand or prop.
+- Gags go in the pauses or down at the hands. Never eat, turn away or cover the face during a line.
+- **Seedance moves the mouth 1 to 3 frames before the voice** (both 2.5 and 2.6). In the edit, start each scene's audio 0.02 to 0.05 s earlier, measured per scene.
+- Same prompt on both models: 2.6 matched better. 2.5 held an open grin before he spoke.
+- **New required step:** run `tools/lipcheck.py` on at least one close-up per scene, look at the strip, and only then send.
+- 2.6 still changes the pacing of lines and dropped a "Hold on". Lay it back in while cards cover his face.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.

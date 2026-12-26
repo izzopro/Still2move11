@@ -14,6 +14,7 @@ When the creator sends a new recording, follow `RECIPE.md`. **Default since vide
   - **Failed job:** retry with adjusted settings.
 - Never buy credits or spend money on the creator's behalf. If no workaround fits the balance, deliver the best finished version you can and say what's missing in the final message.
 - Tone of every video: silly, goofy, vain humour, a physical gag for every line, and an audible sound effect for every gag.
+- **Check the lip sync before sending any video** (the creator caught it on video 45): run `tools/lipcheck.py` on a close-up from every scene and look at the strip. Fix the offset or refilm the scene if the mouth does not match.
 - Model choice: if the creator names a model, use it. Otherwise use Seedance 2.6 through the Higgsfield API. If 2.6 is ever down, use 2.5 and tell the creator.
 - After every video, update "Prompting notes" in `RECIPE.md` with what worked and what did not, and read those notes before writing the next prompt.
 - Keep a handoff prompt for starting a new thread in `HANDOFF.md`, and update it when the style or pipeline changes.
