@@ -312,4 +312,11 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Seedance re-sang both of Dani's sung lines higher and shorter. When a sung line is at the start of a scene, lay the original over it; keep her mouth partly hidden (beside his ear) so the timing is forgiving.
 - It can also double a word ("break, break"). Compare the transcript with the recording word by word.
 
+**Video 44b (You're Out again, first video on Seedance 2.6):**
+- Same prompts, picture and audio as 44, all four scenes passed the first time. 2.6 keeps the real voice and singing pitch much better than 2.5: Dani's two sung lines and the high pleading lines needed no replacing.
+- It still doubles small words ("two, two", "ain't ain't") and bent one sung word ("funny" came out "phony"). Compare word by word and lay the original over only those words.
+- It can start late (1.3 s of silence before the first word): trim it.
+- 2.6 kept the guitar in his hands and used calmer acting: the belly wiggle and the armpit sniff came out small. Describe a physical gag more strongly if it matters.
+- On a contact sheet, a sliver at the edge of a tile can belong to the neighboring tile. Look at the single frame before calling it a glitch.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
