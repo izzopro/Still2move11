@@ -319,4 +319,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - 2.6 kept the guitar in his hands and used calmer acting: the belly wiggle and the armpit sniff came out small. Describe a physical gag more strongly if it matters.
 - On a contact sheet, a sliver at the edge of a tile can belong to the neighboring tile. Look at the single frame before calling it a glitch.
 
+**Video 45 (Magic Mario, first magic gig at a high school, Seedance 2.6):**
+- Two stills carried the whole video, stage and audience, and all four scenes passed the first time. Reuse `refs/magic_mario_stage.jpg` (longer depressed beard, red satin cape, table with sign) and `refs/school_teen_principal.jpg` for a part 2.
+- The creator pointed at a pause in the recording and asked for a gag there. Adding 4 s of silence to the uploaded audio gave the trip, the bend and the fart room, and his real "Okay" became the punchline.
+- Fart recipe: put the fart in the uploaded audio, have the cape fly straight out, freeze, then cut to the front row with blown-back hair and the principal raising his clipboard. Lay the clean fart over it again in the edit.
+- A silent straight man (the principal) gets a laugh in every audience shot. Plant his fire extinguisher early and pay it off at the end.
+- For the teen nobody can place, the joke is on Mario's "Young man" and the principal's shrug, never on the teen.
+- Cutaway sheet tip: a 24 s scene needs more than 20 tiles, or the ending is missing from the check.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
