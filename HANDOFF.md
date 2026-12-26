@@ -2,7 +2,7 @@
 
 **Keep replies to me short: a few plain lines.**
 
-**Default from video 26 on: make every video with Seedance 2.5 through my Higgsfield API (key saved on the cloud environment), with no approvals. See RECIPE.md "Seedance 2.5 via API (default)".**
+**Default from video 44b on: make every video with Seedance 2.6 through my Higgsfield API (key saved on the cloud environment), with no approvals. See RECIPE.md "Seedance 2.6 via API (default)".**
 
 Copy everything inside the fence below into the first message of a new thread on the same repository (izzopro/Still2move11, branch `claude/cartoon-lipsync-animation-81uwwm`).
 
@@ -55,7 +55,7 @@ DIALOGUE SKITS (scenes, not songs, e.g. video 20/20b at Benny's café)
 - Grok Video 1.5's audio input failed every time (Dec 2026); don't use it for lip sync.
 
 ALTERNATIVE STYLE
-- If I say "Seedance version", do one Seedance 2.5 omni_reference pass at 720p 9:16 with the start image and the mixed audio as references. Write a lip-sync-first prompt with exact words and timings, mouth-shape rules, the gags, and a SOUND section that says no music and no text.
+- If I say "Seedance version", do one Seedance 2.6 pass through the API at 720p 9:16 with the start image and the mixed audio as references. Write a lip-sync-first prompt with exact words and timings, mouth-shape rules, the gags, and a SOUND section that says no music and no text.
 - Seedance re-sings in an imitation voice, and I like that style too.
 - Mix any gag sound (a fart, a crash, a horn) into the audio reference itself and name it with its time in the prompt.
 - Seedance caps at about 30 s. For a longer recording, remove silences in the mix to fit, or split it into two shots.

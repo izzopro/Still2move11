@@ -2,7 +2,7 @@
 
 Comedy music videos of the creator's 3D-cartoon hillbilly cowboy (and, in duets, his wife Dani), lip-synced to the creator's own voice recordings.
 
-When the creator sends a new recording, follow `RECIPE.md`. **Default since video 26 (the creator's standing order): Seedance 2.5 through the Higgsfield API** (`bytedance/seedance-2.5/reference-to-video`, 720p 9:16, one pass up to 30 s, the recording as `audio_urls`, a start image as `image_urls`), using the helper and steps in RECIPE.md "Seedance 2.5 via API (default)". Avoid Higgsfield connector (MCP) tool calls wherever the API or local tools can do the job, because each connector call can stop for the creator's approval. Log each video in the "Singing Cartoon Style — Engine Notes" Claude Doc.
+When the creator sends a new recording, follow `RECIPE.md`. **Default since video 44b (the creator's standing order, "make that the permanent new upgrade"): Seedance 2.6 through the Higgsfield API** (`bytedance/seedance-2.6/reference-to-video`, 720p 9:16, one pass up to 30 s, the recording as `audio_urls`, a start image as `image_urls`), using the helper and steps in RECIPE.md "Seedance 2.6 via API (default)". Avoid Higgsfield connector (MCP) tool calls wherever the API or local tools can do the job, because each connector call can stop for the creator's approval. Log each video in the "Singing Cartoon Style — Engine Notes" Claude Doc.
 
 ## Standing authorization from the creator (always applies)
 - **Keep every reply to the creator short:** a few plain lines, no long lists or explanations unless they ask.
@@ -14,6 +14,6 @@ When the creator sends a new recording, follow `RECIPE.md`. **Default since vide
   - **Failed job:** retry with adjusted settings.
 - Never buy credits or spend money on the creator's behalf. If no workaround fits the balance, deliver the best finished version you can and say what's missing in the final message.
 - Tone of every video: silly, goofy, vain humour, a physical gag for every line, and an audible sound effect for every gag.
-- Model choice: if the creator names a model, use it. Otherwise use Seedance 2.5 through the Higgsfield API.
+- Model choice: if the creator names a model, use it. Otherwise use Seedance 2.6 through the Higgsfield API. If 2.6 is ever down, use 2.5 and tell the creator.
 - After every video, update "Prompting notes" in `RECIPE.md` with what worked and what did not, and read those notes before writing the next prompt.
 - Keep a handoff prompt for starting a new thread in `HANDOFF.md`, and update it when the style or pipeline changes.
