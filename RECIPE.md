@@ -378,4 +378,13 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - A long note in a piece with several words was sung wrong again; alone in a 4 s piece it was usable.
 - Cuts between takes from the same still: change the crop (full, close, medium) so the jump looks like a camera cut.
 
+**Video 50 (Clothes on the Floor Again, sloppy solo, back on Seedance 2.5). 0:19.**
+- The creator: "go back to Seedance 2.5 from now on." Every video they praised (31 "absolutely hilarious", 34 "that's great") was 2.5 in long straight takes; every lip-sync complaint (45, 48, 49) was 2.6.
+- **What worked:** ONE straight 19 s take with the whole recording, three takes of the same prompt (`tools/example_prompt_video50.py`), keep the best one whole. Picture and sound stay together as Seedance made them; only 0.04 s of sound shift. No cutting, no stretching, no laying the old voice over it.
+- Picking the take: right words in order, pitch closest to the recording (take B was within a few Hz almost everywhere, take A sang high), then the lip strip word by word.
+- **ClearVoice** (`tools/clearvoice_clean.py`) on the recording before filming, and again on the take's voice up to the last word. After that use the untreated sound, because ClearVoice deletes effects such as the chip crunch.
+- **Distortion in 49 was our own loudness step** (tanh drive), not the recording. Use a 2:1 compressor, plain gain and a light limiter. About -17 dB mean is loud enough for a solo voice.
+- Framing for lips: solo, front view, knees up, face large, short mustache (`refs/day_one_mario_sloppy_solo.jpg`). The bare belly passed the filter.
+- One gag, after the last word: he eats the chip stuck to his shirt and winks.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
