@@ -388,4 +388,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Framing for lips: solo, front view, knees up, face large, short mustache (`refs/day_one_mario_sloppy_solo.jpg`). The bare belly passed the filter.
 - One gag, after the last word: he eats the chip stuck to his shirt and winks.
 
+- **Video 51 (card packs skit, Seedance 2.5 API, 8 short passes, 1:09):** one pass per scene, each 7 to 15 s with at most 6 lines, big front-view close-ups, hard cuts only between lines, 2 takes each. Every scene kept its own native picture and sound. Voices came back at almost the same pitch as the recording.
+  - Say the mouth must be CLEARLY OPEN AND MOVING on shouted lines. Without it Mario and Dani "talked" with closed lips in the first pack-opening take. A pass with many fast lines plus gags also got one nsfw refusal; splitting it into two short passes fixed both.
+  - Shouts and one-word lines can come back doubled or missing ("Yes!" twice, "Oh, let's go" as one long "Ohhh"). Always read the transcript of the finished file. A doubled word can be cut out where the face looks the same before and after (a smile, a light flash).
+  - "Whispers" in the action text beats the audio: do not write it unless the recording is whispered.
+  - Shots can be mixed between takes of the same scene at the hard cuts (Dani from take B, Mario from take A).
+  - `tools/mouth_frames.py OUT.png CLIP start:end:x,y,w,h` draws every mouth frame over the voice level. Check P, B and M (lips shut) and wide vowels. Run it on short clips, because a full 70 s video runs out of memory.
+  - A card or sign with one short word ("TRAPEZOID") comes out clean from Seedream when it is spelled out as the only text. Callback props on the table (raw chicken dinner guest, burnt star cookie, corn dog sticks, horse medicine) held through every shot.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
