@@ -357,4 +357,13 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - Big mustache: `lipcheck.py` now takes two extra numbers, X,Y,W,H,DY,MH, to look lower than the nose box. Without them the strip only showed mustache.
 - When the last gag happens on the last frame, hold that frame for one second.
 
+**Video 48 (Clothes on the Floor Again: he serenades Dani on the day-one set). 0:27.**
+- "His original studio from day one" = the plank wall with rope and horseshoe, two stools: `videos/11_duet_start_image.png`. New stills from it: `refs/day_one_laundry_mario_dani.jpg`, `day_one_mario_closeup.jpg`, `day_one_dani_smitten.jpg`, `day_one_dani_hugs_boxers.jpg`.
+- Dani as a shy superfan who never speaks: she catches his polka-dot boxers like a concert towel, her glasses fog up, she hides behind her hair, nods too fast and faints into the laundry with her boots in the air. Each gag got its own time slot and all of them worked.
+- **A 13 s song scene got re-sung** (long low "again" came out as one high note, wrong pacing). The same song in pieces of 4 to 7 s kept his melody. Keep singing scenes at 7 s or less.
+- **Check the lips against the ORIGINAL recording too, not only the generated voice.** Twice the mouth followed the real recording better than Seedance's own voice (long note +0.26 s, "You like that one?" at 0 s). Then lay the real voice over the shot and mute the generated one completely, or it echoes.
+- It stuttered "what do you, what do you think". A 4 s refilm of that one line with "ONCE only, no stutter" fixed it.
+- "LOW natural man's voice, exactly the pitch of the audio, NOT high" stopped it from jumping an octave.
+- A prop that is picked up can also stay on the floor. With a still camera, lay a clean patch of floor from another take over it with a soft edge.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
