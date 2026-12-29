@@ -366,4 +366,16 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
 - "LOW natural man's voice, exactly the pitch of the audio, NOT high" stopped it from jumping an octave.
 - A prop that is picked up can also stay on the floor. With a still camera, lay a clean patch of floor from another take over it with a soft edge.
 
+**Video 49 (Clothes on the Floor Again, simple version). 0:18.**
+- The creator said video 48 "did a lot of extra stuff" and its lips were "way off sync". **Default from now on: simple, both of them on the stools, few props, the creator's REAL recording from start to finish.** Small silly acting only (shoulder dance, finger guns, a kiss).
+- **New lip method (`tools/realvoice_lipsync/`).** Seedance never keeps the exact timing of the recording, so do not lay the voice on top and hope:
+  1. Film pieces of 3 to 7 s from the same front-view still (`refs/day_one_couple_front.jpg`), locked camera, whole mouth visible.
+  2. `align.py TAKE SECONDS` matches the take's own voice to the real recording and draws both, with lines between them. Correct wrong matches by hand from the picture.
+  3. `build_video49.py` shifts and stretches the PICTURE so each word lands on the real voice. The sound is one uncut piece of the recording.
+  4. `lipstrip.py` on the FINISHED file: look at every word. Round on O and W, shut on M, B, P, shut in pauses, open when the voice starts.
+- **The match number alone is not proof** (it is low on a round O and high on a wrong shape). Video 48 was passed on numbers of about 0.4. Judge the strip word by word.
+- Look at a spectrogram before cutting the recording into pieces. The "-by" of "baby" ran 0.2 s into the next piece and shifted "Okay".
+- A long note in a piece with several words was sung wrong again; alone in a 4 s piece it was usable.
+- Cuts between takes from the same still: change the crop (full, close, medium) so the jump looks like a camera cut.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
