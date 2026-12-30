@@ -1,0 +1,9 @@
+import json
+B="https://raw.githubusercontent.com/izzopro/Still2move11/claude/cartoon-lipsync-animation-81uwwm/refs/"
+dad="The MAN of image 1: same face, bald, short trimmed mustache and beard with both lips clearly visible, tiny brown cowboy hat with feather and star, heavyset with a big round belly, food-stained tight black t-shirt with suspenders that FULLY covers his belly, blue jeans. He sits on his wooden stool holding his old acoustic guitar. "
+room="His homemade plank-wall music studio from image 1, now decorated for Christmas in a cheap hillbilly way: crooked colorful string lights, a droopy little tree decorated with corn dog sticks and crushed cans, a big old microphone on a stand set LOW and to the side, never in front of a face, and on a shelf a whole raw pale chicken sitting upright in a tiny Santa hat. "
+kid="His SON CHRISTIAN, a cute cartoon six year old boy: messy blonde hair, big bright blue eyes, round rosy cheeks, a tiny gap in his front teeth, a tiny brown cowboy hat like his dad's, a too-big red and green flannel shirt buttoned up, blue jeans and little cowboy boots. "
+st=" 3D animated Pixar-style film still, vertical 9:16, natural pale skin, never red, eye level, warm light. Wholesome family comedy. No readable text, no logos."
+I={'A':dad+room+"He is ALONE, facing straight into the camera, waist up, face large, neutral closed mouth, completely sure he is a superstar.",
+'B':dad+kid+room+"Both face straight into the camera, waist up, faces large. The boy stands on a wooden crate right next to his dad on the right, so that their heads are almost at the same height, holding a big gingerbread man cookie low at his chest, away from his face. The boy looks bold and completely unimpressed, the dad looks annoyed. Neutral closed mouths."}
+for k,p in I.items(): json.dump({"prompt":p+st,"image_urls":[B+"day_one_mario_sloppy_solo.jpg",B+"day_one_couple_front.jpg"][:1],"aspect_ratio":"9:16"},open(f'i{k}.json','w'))

@@ -396,4 +396,11 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
   - `tools/mouth_frames.py OUT.png CLIP start:end:x,y,w,h` draws every mouth frame over the voice level. Check P, B and M (lips shut) and wide vowels. Run it on short clips, because a full 70 s video runs out of memory.
   - A card or sign with one short word ("TRAPEZOID") comes out clean from Seedream when it is spelled out as the only text. Callback props on the table (raw chicken dinner guest, burnt star cookie, corn dog sticks, horse medicine) held through every shot.
 
+- **Video 52 (Daddy and Christian, Seedance 2.5 API, 3 passes, 0:42):** first video with Christian, the creator's six year old son: cute cartoon boy, messy blonde hair, big blue eyes, gap in the front teeth, tiny brown cowboy hat, red flannel shirt, jeans, little boots. Reference: `refs/christmas_studio_mario_christian.jpg`. Always fully dressed, wholesome family comedy.
+  - Three takes per scene in parallel, all nine usable. One straight take for the song, then close-ups with hard cuts. The boy's voice came back as a child's voice at close to the right pitch.
+  - Entrance works in the lead silence: give the audio 1.8 s of quiet and let him walk in, then cut to his close-up for the first line.
+  - A long shouted note needs its own close-up. "Hair blown back by his own voice" and "Dad's hat knocked crooked" both landed.
+  - Clothes can change shade between passes (black shirt turned navy). Pick by lips, then fix the color on the dark cloth only (`tools/example_video52/build.py`).
+  - Gag sounds from Seedance are quiet next to the voices: raise footsteps, belly drum and cookie crunch 6 to 8 dB.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
