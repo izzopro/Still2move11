@@ -403,4 +403,11 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
   - Clothes can change shade between passes (black shirt turned navy). Pick by lips, then fix the color on the dark cloth only (`tools/example_video52/build.py`).
   - Gag sounds from Seedance are quiet next to the voices: raise footsteps, belly drum and cookie crunch 6 to 8 dB.
 
+- **Video 53 (Every Day, solo in the original studio, Seedance 2.5 API, 2 passes, 0:34):** "original setting" means the plank wall studio with the rope and horseshoe (`refs/day_one_mario_sloppy_solo.jpg`). Second half filmed from a tighter crop of the same picture (`refs/day_one_mario_sloppy_medium.jpg`), so the mouth is bigger for the fast words.
+  - Very fast repeated words work when the prompt lists them with a time range. The lips kept up, but the exact number of repeats can differ by one or two from the recording.
+  - Jokes that act out the line work best: he sniffs his own armpit on "Ooh, that stinks", thinks hard and scratches his belly in the long pause.
+  - The model's string snap was too quiet, so a BOING and a hat plop were made in code (`tools/example_video53/build.py`).
+  - Spell a real singer's name by sound in the prompt and never show the person.
+  - Run the word check alone, one or two clips at a time. Next to other jobs it runs out of time.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
