@@ -410,4 +410,13 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
   - Spell a real singer's name by sound in the prompt and never show the person.
   - Run the word check alone, one or two clips at a time. Next to other jobs it runs out of time.
 
+- **Video 54 (Fat and Bloated 2, Dad and Christian, New Year's, Seedance 2.5 API, 5 passes, 1:07):** original plank wall studio. New stills: `refs/studio_mario_christian_cotton.jpg`, `refs/studio_mario_reindeer.jpg`, `refs/studio_mario_reindeer_christian.jpg`.
+  - One pass per beat, hard cuts only between lines, one face per close-up. The right person moved their lips on every line.
+  - A costume change between scenes (Dad comes back as a reindeer) is a cheap, strong gag: edit the still first, then film.
+  - Screams work: "one giant breath, cheeks puffing", then mouth wide open and hair flying back. Keep the red clown nose small and off the mustache so the lips show.
+  - Count sung repeats. Take 4c added an extra "bell"; take 4a was right. Compare the sung line with the recording, not only with the script.
+  - Reject takes where "dignity dying" or anger turns Dad's face red (3c did).
+  - Small sounds (cork pop, nose plop, party toot) came out too quiet, so they were made in code (`tools/example_video54/build.py`).
+  - Three takes of five scenes used up the API balance (two spare takes failed). Shoot two takes first when the balance is unknown.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
