@@ -419,4 +419,12 @@ Learned on video 34 (pulled over, three parts, lots of cutaways):
   - Small sounds (cork pop, nose plop, party toot) came out too quiet, so they were made in code (`tools/example_video54/build.py`).
   - Three takes of five scenes used up the API balance (two spare takes failed). Shoot two takes first when the balance is unknown.
 
+- **Video 55 (Boogies and Jell-O, Dad and the older son, Seedance 2.5 API, 3 passes, 0:35):** original plank wall studio. The older son is an original cartoon kid in `refs/studio_mario_older_son_jello.jpg` (short brown hair, blue eyes, big ears, gap teeth, small brown hat, blue t-shirt, jeans). Made from a written description only. Never upload or commit family photos: this repo is public.
+  - Walk-ins work: start the wide shot with the crate empty, then give the second he enters. Dad kept singing in sync.
+  - A running prop (the bowl) that grows into the last gag is stronger than separate gags: walk in eating, full mouth, balloon cheeks, silent answer, spit.
+  - "PFFFT, one giant wobbly blob, SPLAT, on Dad's face and hat" came out great in both takes.
+  - Two takes per scene were enough. Scenes can switch takes at a hard cut (3b up to the cut, then 3a).
+  - A grunt right before a word can swallow its first letter ("uh, Spit" became "pit"). Fixed with an S from the same take (`ess` in `tools/example_video55/build.py`). Next time cut the grunt out of the audio first.
+  - The word checker invents a "Thank you" in silence at the end of recordings. Check the loudness before listing it as a line.
+
 After each video, add what the creator liked or disliked, in their words, and what in the prompt caused it.
